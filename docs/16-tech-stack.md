@@ -70,7 +70,7 @@ Các đối tượng kết nối chỉ nằm ở Infrastructure. Application ki�
 | Contract | Dùng [OpenAPI 3.1.1](15-tickets.openapi.yaml) đang review. Có thể sinh kiểu cho frontend bằng [openapi-typescript](https://openapi-ts.dev/introduction). Backend kiểm tra đầu vào lúc chạy | So sánh contract gốc với API chạy thật trong CI. Không tự thay đổi contract theo tài liệu sinh từ controller |
 | Realtime | WebSocket JSON trên cùng backend, một instance cho bản học. Kiểm tra đăng ký lại và bỏ revision cũ | Nếu chạy nhiều instance, cần thiết kế truyền sự kiện giữa các instance và phục hồi khi mất thông báo trước khi chọn broker |
 | Kiểm thử | Vitest cho frontend, Playwright cho hành trình, PostgreSQL thực cho transaction. Backend dùng Jest, JUnit, xUnit hoặc pytest tùy lựa chọn | Bổ sung kiểm thử tải khi đã xác định môi trường đo. Không dùng thời gian chạy SQLite để kết luận NFR-06 |
-| CI/CD | Git, Docker Compose cho local. Nếu dùng GitHub, thử GitHub Actions. CI kiểm tra contract, lint, kiểu, unit, migration, integration, build và E2E | Đưa cùng artifact đã kiểm thử lên staging, kiểm tra nhanh rồi duyệt production. Chọn nơi lưu repo và nhà cung cấp theo ngân sách |
+| CI/CD | Git và [GitHub Actions](26-github-actions.md). CI kiểm tra contract, lint, kiểu, build, unit, HTTP /health và bài lab. Bổ sung migration, PostgreSQL và E2E khi đã triển khai | Đưa cùng artifact đã kiểm thử lên staging, kiểm tra nhanh rồi duyệt production. Chọn nhà cung cấp triển khai theo ngân sách |
 
 ### Những điểm dễ lệch spec
 

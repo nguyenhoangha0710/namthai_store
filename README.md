@@ -15,6 +15,10 @@ npm run start:api
 
 Mở [GET /health](http://127.0.0.1:3000/health) khi server đang chạy. Phản hồi mong đợi là `{"status":"ok"}`. Đây là kiểm tra tiến trình. Dùng Ctrl+C để dừng.
 
+## Continuous Integration
+
+Đọc [bài 26](docs/26-github-actions.md) để tự tạo repo GitHub và mở PR đầu tiên. [NT Store CI](.github/workflows/ci.yml) kiểm tra PR vào main, push lên main và hỗ trợ chạy thủ công sau khi có workflow trên nhánh mặc định. Xem [mẫu PR](.github/pull_request_template.md) và phân biệt kết quả cục bộ với lần chạy GitHub Actions. Chưa thiết lập deploy.
+
 ## Cách đọc
 
 | Tài liệu | Câu hỏi cần trả lời |
@@ -44,6 +48,7 @@ Mở [GET /health](http://127.0.0.1:3000/health) khi server đang chạy. Phản
 | [23 · Git Strategy, GitHub Flow và Conventional Commits](docs/23-git-strategy.md) | Xem lịch sử thật, phân biệt staging, commit, nhánh và PR |
 | [24 · AI-Assisted Development và AGENTS.md](docs/24-ai-assisted-development.md) | Thử review luồng hủy phiếu theo spec và [hướng dẫn cho AI](AGENTS.md) |
 | [25 · Project Initialization](docs/25-project-initialization.md) | Cài sạch npm Workspaces, build NestJS, kiểm tra mã và gọi thử HTTP |
+| [26 · GitHub Repository và GitHub Actions](docs/26-github-actions.md) | Tự tạo remote, mở PR, đọc kết quả, bảo vệ main và mở rộng CI |
 | [ADR-011 · Git Strategy và Commit Convention](docs/adr-011-github-flow.md) | Đã chốt GitHub Flow, Conventional Commits và review trước khi merge vào main |
 | [ADR-010 · Package manager và workspace](docs/adr-010-npm-workspaces.md) | Đã chốt npm Workspaces, phụ thuộc theo ứng dụng và một lockfile gốc |
 | [ADR-009 · Phạm vi Git repository](docs/adr-009-repository.md) | Đã chốt Monorepo cho tài liệu, API và web. API trước, giao diện sau |

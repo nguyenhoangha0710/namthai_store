@@ -69,6 +69,6 @@ Bộ kiểm tra trên không bao gồm ba bài lab tài liệu trong [AGENTS.md]
 3. Nếu PostgreSQL đang tắt nhưng GET /health vẫn trả 200, có thể kết luận tạo ticket hoạt động được chưa? Hãy đề xuất một phép thử khác khi có database.
 4. Chạy `git status -sb` sau khi build. Kiểm tra vì sao dist và node_modules không xuất hiện trong danh sách cần commit.
 
-Sau review, bước thực hành tiếp theo có thể là cấu hình môi trường, Docker Compose và PostgreSQL. Mỗi thay đổi mới vẫn đi trên nhánh riêng.
+Tiếp theo · [Bài 26 · GitHub Repository và GitHub Actions](26-github-actions.md). Thực hành CI trước khi mở rộng sang môi trường, Docker Compose và PostgreSQL.
 
 Đọc thêm [NestJS First steps](https://docs.nestjs.com/first-steps), [npm Workspaces](https://docs.npmjs.com/cli/v11/using-npm/workspaces/), [TypeScript ESLint](https://typescript-eslint.io/getting-started/) và [Prettier](https://prettier.io/docs/install).

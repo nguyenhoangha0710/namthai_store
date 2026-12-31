@@ -27,6 +27,7 @@ Chọn lệnh theo phạm vi và kiểm tra cấu hình thực tế trước khi
 | Thay đổi | Kiểm tra có sẵn |
 | --- | --- |
 | Mã nguồn API và cấu hình workspace | `npm run check` tại gốc sau khi cài phụ thuộc. Chạy riêng API bằng `npm run test --workspace=@nt/api` |
+| Workflow CI | Đọc [ci.yml](.github/workflows/ci.yml) và [bài 26](docs/26-github-actions.md). Giữ tên check NT Store CI, kiểm tra YAML và chạy các bước liên quan trên bản sạch |
 | Hợp đồng API | `python docs/15-check-contract.py` với PyYAML và jsonschema |
 | Mô hình lựa chọn giỏ | `node --test docs/19-cart-state.test.mts` |
 | Ví dụ npm Workspaces | `python docs/22-workspace-lab.py` với Node và npm |
@@ -39,4 +40,5 @@ Dùng Node 26 và npm 11 theo [bài 25](docs/25-project-initialization.md). Khi 
 - Đọc `git diff` và `git diff --cached` cho thay đổi chưa commit. Dùng `git diff main...HEAD` cho các commit của nhánh. Kiểm tra tệp mới qua `git status -sb`.
 - Ưu tiên phát hiện sai nghiệp vụ, lộ dữ liệu, ghi lặp, thiếu rollback và thiếu test. Mỗi phát hiện cần vị trí, tình huống tái hiện và ảnh hưởng. Phân biệt lỗi đã xác minh với giả thuyết.
 - Khi commit, stage đúng phạm vi và dùng Conventional Commits. Để chủ dự án review trước khi merge. Chỉ push, mở PR, merge hoặc triển khai khi có chỉ định tương ứng.
+- Khi thêm workspace, migration hoặc test mới, kiểm tra chúng có thực sự được workflow gọi. Cập nhật CI và hướng dẫn trong cùng PR nếu phạm vi thay đổi. Tách kết quả chạy cục bộ khỏi trạng thái trên GitHub.
 - Báo cáo thay đổi, căn cứ, lệnh và kết quả thực tế, phần chưa kiểm tra cùng giả định còn lại. Không ghi PASS cho lệnh chưa chạy.
