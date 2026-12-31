@@ -1,0 +1,3223 @@
+openapi: 3.1.1
+info:
+  title: NT Store · API bán hàng mô phỏng
+  version: 0.4.0-review
+  description: >-
+    NT Store, SRS 1.1 và ADR-004, ADR-006. HTTPS cùng origin. Access JWT qua Bearer, cookie chỉ cấp lại hoặc
+    chấm dứt phiên. VND nguyên, UTC, kỳ báo cáo theo Asia/Ho_Chi_Minh. Backend xác minh phiên và quyền sở hữu.
+paths:
+  /api/v1/catalog/filters:
+    get:
+      operationId: getFilters
+      summary: Các danh mục và môn cho bộ lọc
+      tags:
+        - Catalog
+      security: []
+      x-role: PUBLIC
+      x-uc: UC-01
+      responses:
+        '200':
+          description: Các danh mục và môn cho bộ lọc
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Taxonomy'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/products:
+    get:
+      operationId: listProducts
+      summary: Tìm và lọc sản phẩm
+      tags:
+        - Catalog
+      security: []
+      x-role: PUBLIC
+      x-uc: UC-01
+      description: >-
+        Chỉ mẫu ACTIVE có SKU ACTIVE. Dòng hết hàng vẫn hiện với available bằng 0. Chỉ trả SKU và ảnh công khai
+        của mẫu. size hoặc color bằng null nếu không áp dụng. sellable phản ánh trạng thái mở bán, cần kiểm
+        tra thêm available. Kết hợp bộ lọc bằng AND, tăng theo productId. Không khớp trả items rỗng, total bằng
+        0.
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+            pattern: \S
+          description: Tìm theo tên sản phẩm.
+          required: false
+        - in: query
+          name: sportId
+          schema:
+            $ref: '#/components/schemas/Id'
+          description: Môn thể thao.
+          required: false
+        - in: query
+          name: categoryId
+          schema:
+            $ref: '#/components/schemas/Id'
+          description: Danh mục chính hoặc danh mục con.
+          required: false
+        - in: query
+          name: maxPrice
+          schema:
+            $ref: '#/components/schemas/Vnd'
+          description: Giá trần theo VND. Ít nhất một SKU đang bán có giá phù hợp.
+          required: false
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Số trang, bắt đầu từ 1.
+          required: false
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Số phần tử tối đa mỗi trang.
+          required: false
+      responses:
+        '200':
+          description: Tìm và lọc sản phẩm
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Products'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/products/{productId}:
+    get:
+      operationId: getProduct
+      summary: Xem mẫu, ảnh và các biến thể
+      tags:
+        - Catalog
+      security: []
+      x-role: PUBLIC
+      x-uc: UC-01
+      description: >-
+        Chỉ mẫu ACTIVE có SKU ACTIVE. Dòng hết hàng vẫn hiện với available bằng 0. Chỉ trả SKU và ảnh công khai
+        của mẫu. size hoặc color bằng null nếu không áp dụng. sellable phản ánh trạng thái mở bán, cần kiểm
+        tra thêm available. Mẫu ẩn trả 404.
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Xem mẫu, ảnh và các biến thể
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Product'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+  /api/v1/accounts:
+    post:
+      operationId: register
+      summary: Tự đăng ký tài khoản khách
+      tags:
+        - Identity
+      security: []
+      x-role: PUBLIC
+      x-uc: UC-02
+      description: Chỉ tạo CUSTOMER. Kiểm tra email trên toàn bộ tài khoản. Không cho gán role. Admin đầu tiên
+        được cấp sẵn ngoài API.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '201':
+          description: Tự đăng ký tài khoản khách
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisteredCustomer'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/OriginDenied'
+        '409':
+          description: Không ghi thay đổi. Kiểm tra mã lỗi trước khi tiếp tục.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                properties:
+                  code:
+                    type: string
+                    enum:
+                      - EMAIL_IN_USE
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      parameters:
+        - $ref: '#/components/parameters/WriteGuard'
+  /api/v1/sessions:
+    post:
+      operationId: login
+      summary: Đăng nhập
+      tags:
+        - Identity
+      security: []
+      x-role: PUBLIC
+      x-uc: UC-02
+      description: Tạo phiên riêng cho lần đăng nhập. Thay phiên cũ của trình duyệt nếu có. Trả access JWT và
+        cookie refresh mới. Không ghi bí mật vào log.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '200':
+          description: Đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Login'
+              example:
+                account:
+                  accountId: 1
+                  email: a@example.test
+                  role: CUSTOMER
+                accessToken: <access-jwt>
+                tokenType: Bearer
+                accessExpiresAt: '2027-01-01T09:10:00Z'
+                sessionExpiresAt: '2027-01-08T09:00:00Z'
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                const: no-store
+            Set-Cookie:
+              required: true
+              description: Ví dụ cho khách. Tuổi cookie không vượt thời gian còn lại của phiên. Giới hạn server
+                vẫn có hiệu lực khi cookie còn.
+              schema:
+                type: string
+              example: __Host-nt_refresh=EXAMPLE_ONLY; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=604800
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/InvalidCredentials'
+        '403':
+          $ref: '#/components/responses/OriginDenied'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+      parameters:
+        - $ref: '#/components/parameters/WriteGuard'
+  /api/v1/sessions/refresh:
+    post:
+      operationId: refreshSession
+      summary: Cấp access JWT và xoay refresh token một lần
+      tags:
+        - Identity
+      security:
+        - refreshCookie: []
+      x-role: AUTHENTICATED
+      x-uc: UC-02
+      description: >-
+        Không có body. Kiểm tra hạn, thu hồi và idle trước khi xoay. Khóa phiên, tiêu thụ token cũ và ghi token
+        mới nguyên tử. Phát hiện dùng lại mã đã tiêu thụ thì commit thu hồi phiên đó và trả 401. Không dời hạn
+        tuyệt đối, không cập nhật hoạt động admin.
+      responses:
+        '200':
+          description: Cấp access JWT mới cùng phiên và thay cookie refresh.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Login'
+              example:
+                account:
+                  accountId: 1
+                  email: a@example.test
+                  role: CUSTOMER
+                accessToken: <new-jwt>
+                tokenType: Bearer
+                accessExpiresAt: '2027-01-01T09:20:00Z'
+                sessionExpiresAt: '2027-01-08T09:00:00Z'
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                const: no-store
+            Set-Cookie:
+              required: true
+              description: Ví dụ cho khách. Tuổi cookie không vượt thời gian còn lại của phiên. Giới hạn server
+                vẫn có hiệu lực khi cookie còn.
+              schema:
+                type: string
+              example: __Host-nt_refresh=NEW_EXAMPLE; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=604200
+        '401':
+          $ref: '#/components/responses/RefreshRequired'
+        '403':
+          $ref: '#/components/responses/OriginDenied'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+      parameters:
+        - $ref: '#/components/parameters/WriteGuard'
+      x-forbid-body: true
+  /api/v1/me:
+    get:
+      operationId: getMe
+      summary: Thông tin tài khoản hiện tại
+      tags:
+        - Identity
+      security:
+        - accessJwt: []
+      x-role: AUTHENTICATED
+      x-uc: UC-02
+      responses:
+        '200':
+          description: Thông tin tài khoản hiện tại
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Account'
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                const: no-store
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+  /api/v1/sessions/current:
+    delete:
+      operationId: logout
+      summary: Đăng xuất và vô hiệu phiên hiện tại
+      tags:
+        - Identity
+      security:
+        - refreshCookie: []
+      x-role: AUTHENTICATED
+      x-uc: UC-02
+      description: >-
+        Dùng cookie hiện tại kể cả khi access JWT hết hạn. Thu hồi phiên và mọi thông tin làm mới của phiên
+        đó tại server trước 204. Không ảnh hưởng thiết bị khác hay giỏ tài khoản.
+      responses:
+        '204':
+          description: Đăng xuất và vô hiệu phiên hiện tại
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                type: string
+                const: no-store
+            Set-Cookie:
+              required: true
+              description: Xóa cookie cùng tên và đường dẫn.
+              schema:
+                type: string
+              example: __Host-nt_refresh=; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=0
+        '401':
+          $ref: '#/components/responses/RefreshRequired'
+        '403':
+          $ref: '#/components/responses/OriginDenied'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+      parameters:
+        - $ref: '#/components/parameters/WriteGuard'
+      x-forbid-body: true
+  /api/v1/cart:
+    get:
+      operationId: getCart
+      summary: Xem giỏ của tôi
+      tags:
+        - Cart
+      security:
+        - accessJwt: []
+      x-role: CUSTOMER
+      x-uc: UC-03
+      description: >-
+        Giỏ theo phiên CUSTOMER, mỗi SKU một dòng. Hiển thị cả dòng đã ngừng bán, giá hiện tại và tổng cả giỏ.
+        Checkbox và tổng phần chọn nằm ở frontend. Không giữ kho. Giỏ trống trả items rỗng và tổng 0.
+      responses:
+        '200':
+          description: Xem giỏ của tôi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+              example:
+                items: []
+                totalVnd: 0
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/CustomerOnly'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+  /api/v1/cart/items:
+    post:
+      operationId: addCartItem
+      summary: Thêm hoặc cộng dồn theo SKU
+      tags:
+        - Cart
+      security:
+        - accessJwt: []
+      x-role: CUSTOMER
+      x-uc: UC-03
+      description: >-
+        Giỏ theo phiên CUSTOMER, mỗi SKU một dòng. Hiển thị cả dòng đã ngừng bán, giá hiện tại và tổng cả giỏ.
+        Checkbox và tổng phần chọn nằm ở frontend. Không giữ kho. Cộng vào lượng hiện có và kiểm tra tổng của
+        SKU khi ghi. Nếu mất phản hồi, đọc lại giỏ trước khi quyết định cộng thêm.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddLine'
+            example:
+              skuId: 41
+              quantityToAdd: 1
+      responses:
+        '200':
+          description: Thêm hoặc cộng dồn theo SKU
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/CustomerWriteDenied'
+        '409':
+          description: SKU không mở bán hoặc tổng lượng vượt khả dụng. Giữ nguyên giỏ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemConflict'
+              example:
+                code: INSUFFICIENT_STOCK
+                skuIds:
+                  - 41
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+      parameters:
+        - $ref: '#/components/parameters/WriteGuard'
+  /api/v1/cart/items/{skuId}:
+    put:
+      operationId: setCartItem
+      summary: Đặt số lượng tuyệt đối của dòng có sẵn
+      tags:
+        - Cart
+      security:
+        - accessJwt: []
+      x-role: CUSTOMER
+      x-uc: UC-03
+      description: >-
+        Giỏ theo phiên CUSTOMER, mỗi SKU một dòng. Hiển thị cả dòng đã ngừng bán, giá hiện tại và tổng cả giỏ.
+        Checkbox và tổng phần chọn nằm ở frontend. Không giữ kho. Từ chối 0, dùng DELETE để xóa. Dòng đã mất
+        trả 404.
+      parameters:
+        - name: skuId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - $ref: '#/components/parameters/WriteGuard'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetLine'
+            example:
+              quantity: 2
+      responses:
+        '200':
+          description: Đặt số lượng tuyệt đối của dòng có sẵn
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/CustomerWriteDenied'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: SKU không mở bán hoặc tổng lượng vượt khả dụng. Giữ nguyên giỏ.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemConflict'
+              example:
+                code: INSUFFICIENT_STOCK
+                skuIds:
+                  - 41
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+    delete:
+      operationId: removeCartItem
+      summary: Xóa dòng của giỏ hiện tại và trả giỏ mới
+      tags:
+        - Cart
+      security:
+        - accessJwt: []
+      x-role: CUSTOMER
+      x-uc: UC-03
+      description: >-
+        Giỏ theo phiên CUSTOMER, mỗi SKU một dòng. Hiển thị cả dòng đã ngừng bán, giá hiện tại và tổng cả giỏ.
+        Checkbox và tổng phần chọn nằm ở frontend. Không giữ kho. Dòng đã mất trả 404.
+      parameters:
+        - name: skuId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - $ref: '#/components/parameters/WriteGuard'
+      responses:
+        '200':
+          description: Xóa dòng của giỏ hiện tại và trả giỏ mới
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cart'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/CustomerWriteDenied'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+  /api/v1/tickets:
+    post:
+      operationId: createTicket
+      summary: Khách xác nhận một lần đặt mua
+      description: |
+        Lấy tài khoản từ phiên CUSTOMER. Chỉ gửi khi khách xác nhận mua.
+        So khớp theo khách và khóa trước khi xét giỏ, danh mục hoặc tồn hiện tại.
+        Với phiếu đã tạo, so nguồn và các bộ (skuId, quantity, expectedPrice)
+        đã chuẩn hóa theo skuId với các dòng đã chốt. Khác thứ tự vẫn là cùng nội dung.
+        Nếu chưa có phiếu, kiểm tra lại giá, trạng thái bán và tồn cho mọi dòng.
+        Hoặc giữ đủ, tạo phiếu và cập nhật giỏ cùng giao dịch, hoặc không ghi gì.
+        CART trừ từng lượng đã mua khỏi giỏ mới nhất, dừng ở 0, bỏ qua dòng đã mất.
+        BUY_NOW luôn giữ nguyên giỏ. Chỉ phản hồi tạo mới sau commit.
+      security:
+        - accessJwt: []
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          description: Mã lần đặt requestKey của khách. Thử lại giữ nguyên mã và nội dung. Lần mới dùng mã mới.
+          schema:
+            type: string
+            pattern: \S
+          example: M1
+        - $ref: '#/components/parameters/WriteGuard'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTicket'
+            examples:
+              buyNow:
+                value:
+                  purchaseSource: BUY_NOW
+                  items:
+                    - skuId: 42
+                      quantity: 1
+                      expectedPrice: 500000
+              cart:
+                value:
+                  purchaseSource: CART
+                  items:
+                    - skuId: 41
+                      quantity: 2
+                      expectedPrice: 500000
+                    - skuId: 70
+                      quantity: 1
+                      expectedPrice: 20000
+      responses:
+        '200':
+          description: Đúng lần đặt đã thành công. Trả phiếu theo trạng thái hiện tại và giá cũ, không lặp tác
+            động.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketSummary'
+              example:
+                ticketId: 101
+                status: COMPLETED
+                totalVnd: 500000
+        '201':
+          description: Đã tạo phiếu mới, chờ admin xác nhận.
+          headers:
+            Location:
+              required: true
+              description: Đường dẫn của phiếu vừa tạo.
+              schema:
+                type: string
+                format: uri-reference
+              example: /api/v1/tickets/101
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/TicketSummary'
+                  - properties:
+                      status:
+                        const: PENDING
+              examples:
+                buyNow:
+                  value:
+                    ticketId: 101
+                    status: PENDING
+                    totalVnd: 500000
+                cart:
+                  value:
+                    ticketId: 102
+                    status: PENDING
+                    totalVnd: 1020000
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/CustomerWriteDenied'
+        '409':
+          description: Xung đột với lần đặt cũ hoặc dữ liệu hiện tại. Không thay đổi kho, giỏ hay phiếu.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/PriceChanged'
+                  - $ref: '#/components/schemas/ItemConflict'
+                  - $ref: '#/components/schemas/KeyConflict'
+              examples:
+                changed:
+                  value:
+                    code: PRICE_CHANGED
+                    changes:
+                      - skuId: 41
+                        expectedPrice: 500000
+                        currentPrice: 550000
+                    newTotalVnd: 1120000
+                short:
+                  value:
+                    code: INSUFFICIENT_STOCK
+                    skuIds:
+                      - 42
+                stopped:
+                  value:
+                    code: SKU_UNAVAILABLE
+                    skuIds:
+                      - 41
+                reused:
+                  value:
+                    code: IDEMPOTENCY_CONFLICT
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidPurchase'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      tags:
+        - Tickets
+      x-role: CUSTOMER
+      x-uc: UC-04
+      x-cache-control: no-store
+    get:
+      operationId: listMyTickets
+      summary: Lịch sử của khách đang đăng nhập
+      tags:
+        - Tickets
+      security:
+        - accessJwt: []
+      x-role: CUSTOMER
+      x-uc: UC-05
+      description: Chỉ phiếu của mình, mới nhất trước theo createdAt rồi ticketId giảm dần.
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Số trang, bắt đầu từ 1.
+          required: false
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Số phần tử tối đa mỗi trang.
+          required: false
+      responses:
+        '200':
+          description: Lịch sử của khách đang đăng nhập
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/CustomerOnly'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+  /api/v1/tickets/{ticketId}:
+    get:
+      operationId: getMyTicket
+      summary: Xem phiếu của mình
+      tags:
+        - Tickets
+      security:
+        - accessJwt: []
+      x-role: CUSTOMER
+      x-uc: UC-05
+      description: >-
+        Tra theo ticketId và chủ phiên trước khi đọc trạng thái. Tên, mã, màu, size, đơn giá, lượng và tổng
+        theo bản chụp lúc mua. Không có ảnh lịch sử. closedAt null khi PENDING. rejectionReason chỉ có giá trị
+        khi REJECTED.
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Xem phiếu của mình
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/CustomerOnly'
+        '404':
+          $ref: '#/components/responses/MissingTicket'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+  /api/v1/admin/tickets:
+    get:
+      operationId: listAdminTickets
+      summary: Hàng đợi xử lý ticket
+      tags:
+        - AdminTickets
+      security:
+        - accessJwt: []
+      x-role: ADMIN
+      x-uc: UC-05
+      description: Ưu tiên phiếu cũ theo createdAt và ticketId tăng dần. Mặc định lọc PENDING.
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum:
+              - PENDING
+              - COMPLETED
+              - CANCELLED
+              - REJECTED
+            default: PENDING
+          description: Lọc một trạng thái.
+          required: false
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Số trang, bắt đầu từ 1.
+          required: false
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Số phần tử tối đa mỗi trang.
+          required: false
+      responses:
+        '200':
+          description: Hàng đợi xử lý ticket
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/AdminOnly'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+  /api/v1/admin/tickets/{ticketId}:
+    get:
+      operationId: getAdminTicket
+      summary: Xem phiếu để xử lý
+      tags:
+        - AdminTickets
+      security:
+        - accessJwt: []
+      x-role: ADMIN
+      x-uc: UC-05
+      description: >-
+        Tên, mã, màu, size, đơn giá, lượng và tổng theo bản chụp lúc mua. Không có ảnh lịch sử. closedAt null
+        khi PENDING. rejectionReason chỉ có giá trị khi REJECTED.
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Xem phiếu để xử lý
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTicket'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/AdminOnly'
+        '404':
+          $ref: '#/components/responses/MissingTicket'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+  /api/v1/tickets/{ticketId}/cancellations:
+    post:
+      operationId: cancelTicket
+      summary: Khách hủy phiếu của mình
+      tags:
+        - Tickets
+      security:
+        - accessJwt: []
+      x-role: CUSTOMER
+      x-uc: UC-05
+      description: >-
+        Chỉ chủ phiếu. Tra theo khách từ phiên và ticketId. Không nhận body. Phiếu người khác và ID không có
+        trả cùng 404 trước khi xét trạng thái. Giải phóng lượng giữ, giữ nguyên tồn hiện có, không phục hồi
+        giỏ. Chỉ chuyển PENDING bằng ghi có điều kiện. Phiếu, lịch sử và mọi dòng kho commit cùng nhau. Cùng
+        thao tác đã thành công trả 200 với kết quả đã lưu, không ghi lại. Trạng thái cuối khác trả 409. Sau
+        commit mới phát thay đổi tồn khả dụng.
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - $ref: '#/components/parameters/WriteGuard'
+      responses:
+        '200':
+          description: Khách hủy phiếu của mình
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CancelledTicket'
+              example:
+                ticketId: 102
+                status: CANCELLED
+                closedAt: '2026-01-02T03:00:00Z'
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                const: no-store
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/CustomerWriteDenied'
+        '404':
+          $ref: '#/components/responses/MissingTicket'
+        '409':
+          description: Chỉ người được quyền xem mới nhận trạng thái cuối. Thao tác này không thay đổi phiếu
+            hay kho.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - code
+                      - status
+                    properties:
+                      code:
+                        const: TICKET_ALREADY_COMPLETED
+                      status:
+                        const: COMPLETED
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - code
+                      - status
+                    properties:
+                      code:
+                        const: TICKET_ALREADY_REJECTED
+                      status:
+                        const: REJECTED
+              examples:
+                completed:
+                  value:
+                    code: TICKET_ALREADY_COMPLETED
+                    status: COMPLETED
+                rejected:
+                  value:
+                    code: TICKET_ALREADY_REJECTED
+                    status: REJECTED
+          headers:
+            Cache-Control:
+              required: true
+              schema:
+                const: no-store
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-acceptance-tests:
+        - AT-12
+        - AT-16
+        - AT-17
+        - AT-47
+        - AT-48
+      x-forbid-body: true
+      x-cache-control: no-store
+  /api/v1/admin/tickets/{ticketId}/confirmations:
+    post:
+      operationId: confirmTicket
+      summary: Admin xác nhận nhận hàng mô phỏng
+      tags:
+        - AdminTickets
+      security:
+        - accessJwt: []
+      x-role: ADMIN
+      x-uc: UC-05
+      description: >-
+        Không nhận body. Trừ tồn và lượng giữ đúng một lần. Báo cáo đọc phiếu COMPLETED theo closedAt, không
+        tạo bút toán riêng. Chỉ chuyển PENDING bằng ghi có điều kiện. Phiếu, lịch sử và mọi dòng kho commit
+        cùng nhau. Cùng thao tác đã thành công trả 200 với kết quả đã lưu, không ghi lại. Trạng thái cuối khác
+        trả 409. Sau commit mới phát thay đổi tồn khả dụng.
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - $ref: '#/components/parameters/WriteGuard'
+      responses:
+        '200':
+          description: Admin xác nhận nhận hàng mô phỏng
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompletedTicket'
+              example:
+                ticketId: 102
+                status: COMPLETED
+                closedAt: '2026-01-02T03:00:00Z'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/AdminWriteDenied'
+        '404':
+          $ref: '#/components/responses/MissingTicket'
+        '409':
+          description: Chỉ người được quyền xem mới nhận trạng thái cuối. Thao tác này không thay đổi phiếu
+            hay kho.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - code
+                      - status
+                    properties:
+                      code:
+                        const: TICKET_ALREADY_CANCELLED
+                      status:
+                        const: CANCELLED
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - code
+                      - status
+                    properties:
+                      code:
+                        const: TICKET_ALREADY_REJECTED
+                      status:
+                        const: REJECTED
+              examples:
+                cancelled:
+                  value:
+                    code: TICKET_ALREADY_CANCELLED
+                    status: CANCELLED
+                rejected:
+                  value:
+                    code: TICKET_ALREADY_REJECTED
+                    status: REJECTED
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-forbid-body: true
+      x-cache-control: no-store
+  /api/v1/admin/tickets/{ticketId}/rejections:
+    post:
+      operationId: rejectTicket
+      summary: Admin từ chối có lý do
+      tags:
+        - AdminTickets
+      security:
+        - accessJwt: []
+      x-role: ADMIN
+      x-uc: UC-05
+      description: >-
+        Lý do sau khi bỏ khoảng trắng phải có nội dung. Lưu lý do đầu tiên và giải phóng lượng giữ, tồn hiện
+        có không đổi. Nếu gửi lại lý do khác thì báo xung đột. Chỉ chuyển PENDING bằng ghi có điều kiện. Phiếu,
+        lịch sử và mọi dòng kho commit cùng nhau. Cùng thao tác đã thành công trả 200 với kết quả đã lưu, không
+        ghi lại. Trạng thái cuối khác trả 409. Sau commit mới phát thay đổi tồn khả dụng.
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - $ref: '#/components/parameters/WriteGuard'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RejectInput'
+            example:
+              reason: Không thể xử lý đơn
+      responses:
+        '200':
+          description: Admin từ chối có lý do
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RejectedTicket'
+              example:
+                ticketId: 102
+                status: REJECTED
+                closedAt: '2026-01-02T03:00:00Z'
+                reason: Không thể xử lý đơn
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/AdminWriteDenied'
+        '404':
+          $ref: '#/components/responses/MissingTicket'
+        '409':
+          description: Chỉ người được quyền xem mới nhận trạng thái cuối. Thao tác này không thay đổi phiếu
+            hay kho.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - code
+                      - status
+                    properties:
+                      code:
+                        const: TICKET_ALREADY_CANCELLED
+                      status:
+                        const: CANCELLED
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - code
+                      - status
+                    properties:
+                      code:
+                        const: TICKET_ALREADY_COMPLETED
+                      status:
+                        const: COMPLETED
+                  - type: object
+                    additionalProperties: false
+                    required:
+                      - code
+                      - status
+                    properties:
+                      code:
+                        const: TICKET_ALREADY_REJECTED
+                      status:
+                        const: REJECTED
+              examples:
+                cancelled:
+                  value:
+                    code: TICKET_ALREADY_CANCELLED
+                    status: CANCELLED
+                completed:
+                  value:
+                    code: TICKET_ALREADY_COMPLETED
+                    status: COMPLETED
+                rejected:
+                  value:
+                    code: TICKET_ALREADY_REJECTED
+                    status: REJECTED
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+  /api/v1/admin/products:
+    get:
+      operationId: listAdminProducts
+      summary: Danh sách quản trị gồm cả nháp và ngừng bán
+      tags:
+        - AdminCatalog
+      security:
+        - accessJwt: []
+      x-role: ADMIN
+      x-uc: UC-06
+      description: Sắp xếp productId giảm dần.
+      parameters:
+        - in: query
+          name: q
+          schema:
+            type: string
+            pattern: \S
+          description: Tìm theo tên sản phẩm.
+          required: false
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum:
+              - DRAFT
+              - ACTIVE
+              - STOPPED
+          description: Trạng thái mẫu.
+          required: false
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Số trang, bắt đầu từ 1.
+          required: false
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Số phần tử tối đa mỗi trang.
+          required: false
+      responses:
+        '200':
+          description: Danh sách quản trị gồm cả nháp và ngừng bán
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProducts'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/AdminOnly'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+    post:
+      operationId: createProduct
+      summary: Tạo mẫu ở trạng thái DRAFT
+      tags:
+        - AdminCatalog
+      security:
+        - accessJwt: []
+      x-role: ADMIN
+      x-uc: UC-06
+      description: >-
+        Một danh mục chính, nhiều môn. Ảnh theo thứ tự mảng, skuId null cho ảnh chung hoặc ID thuộc mẫu. Mở
+        bán cần SKU ACTIVE. Ngừng bán chặn đặt mới, không đổi phiếu cũ. Không đưa mẫu đã bán về bản nháp. Khi
+        tạo, bỏ status hoặc gửi DRAFT. Mảng thiếu mặc định rỗng.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewProduct'
+      responses:
+        '201':
+          description: Tạo mẫu ở trạng thái DRAFT
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProduct'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/AdminWriteDenied'
+        '409':
+          description: Không ghi thay đổi. Kiểm tra mã lỗi trước khi tiếp tục.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                properties:
+                  code:
+                    type: string
+                    enum:
+                      - PRODUCT_REQUIRES_ACTIVE_SKU
+                      - INVALID_CATALOG_STATE
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+      parameters:
+        - $ref: '#/components/parameters/WriteGuard'
+  /api/v1/admin/products/{productId}:
+    get:
+      operationId: getAdminProduct
+      summary: Đọc chi tiết quản trị
+      tags:
+        - AdminCatalog
+      security:
+        - accessJwt: []
+      x-role: ADMIN
+      x-uc: UC-06
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Đọc chi tiết quản trị
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProduct'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/AdminOnly'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+    patch:
+      operationId: updateProduct
+      summary: Sửa thông tin hoặc trạng thái mẫu
+      tags:
+        - AdminCatalog
+      security:
+        - accessJwt: []
+      x-role: ADMIN
+      x-uc: UC-06
+      description: >-
+        Một danh mục chính, nhiều môn. Ảnh theo thứ tự mảng, skuId null cho ảnh chung hoặc ID thuộc mẫu. Mở
+        bán cần SKU ACTIVE. Ngừng bán chặn đặt mới, không đổi phiếu cũ. Không đưa mẫu đã bán về bản nháp. Trường
+        bỏ qua giữ nguyên. Mảng được gửi thay toàn bộ mảng tương ứng.
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - $ref: '#/components/parameters/WriteGuard'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductPatch'
+      responses:
+        '200':
+          description: Sửa thông tin hoặc trạng thái mẫu
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProduct'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/AdminWriteDenied'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Không ghi thay đổi. Kiểm tra mã lỗi trước khi tiếp tục.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                properties:
+                  code:
+                    type: string
+                    enum:
+                      - PRODUCT_REQUIRES_ACTIVE_SKU
+                      - INVALID_CATALOG_STATE
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+    delete:
+      operationId: deleteProduct
+      summary: Xóa bản nháp chưa dùng của product
+      tags:
+        - AdminCatalog
+      security:
+        - accessJwt: []
+      x-role: ADMIN
+      x-uc: UC-06
+      description: >-
+        Chỉ xóa nháp chưa mở bán, không có tham chiếu nghiệp vụ hoặc biến động kho. Dọn dữ liệu phụ trong cùng
+        giao dịch, giữ mã đã dùng để chặn tái sử dụng.
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - $ref: '#/components/parameters/WriteGuard'
+      responses:
+        '204':
+          description: Xóa bản nháp chưa dùng của product
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/AdminWriteDenied'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Không ghi thay đổi. Kiểm tra mã lỗi trước khi tiếp tục.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                properties:
+                  code:
+                    type: string
+                    enum:
+                      - NOT_UNUSED_DRAFT
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+  /api/v1/admin/products/{productId}/skus:
+    post:
+      operationId: createSku
+      summary: Tạo SKU và số dư kho bằng 0 trong cùng giao dịch
+      tags:
+        - AdminCatalog
+      security:
+        - accessJwt: []
+      x-role: ADMIN
+      x-uc: UC-06
+      description: >-
+        Giá VND. Không trùng tổ hợp màu và size trong mẫu. Không dùng lại mã đang dùng hay mã lịch sử. Khi ngừng
+        bán SKU cuối, đồng thời ngừng bán mẫu đang mở. Mặc định DRAFT. Trường màu và size không gửi được coi
+        như null. Chỉ nhập kho bằng điều chỉnh có lý do.
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - $ref: '#/components/parameters/WriteGuard'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SkuInput'
+      responses:
+        '201':
+          description: Tạo SKU và số dư kho bằng 0 trong cùng giao dịch
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSku'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/AdminWriteDenied'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Không ghi thay đổi. Kiểm tra mã lỗi trước khi tiếp tục.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                properties:
+                  code:
+                    type: string
+                    enum:
+                      - SKU_CODE_TAKEN
+                      - VARIANT_EXISTS
+                      - INVALID_CATALOG_STATE
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+  /api/v1/admin/skus/{skuId}:
+    patch:
+      operationId: updateSku
+      summary: Đổi mã, tổ hợp, giá hoặc trạng thái SKU
+      tags:
+        - AdminCatalog
+      security:
+        - accessJwt: []
+      x-role: ADMIN
+      x-uc: UC-06
+      description: >-
+        Giá VND. Không trùng tổ hợp màu và size trong mẫu. Không dùng lại mã đang dùng hay mã lịch sử. Khi ngừng
+        bán SKU cuối, đồng thời ngừng bán mẫu đang mở. Chỉ sửa trường gửi lên. Lưu lịch sử mã, giữ ID, giỏ,
+        kho và bản chụp phiếu. Thông báo giá sau commit.
+      parameters:
+        - name: skuId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - $ref: '#/components/parameters/WriteGuard'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SkuPatch'
+      responses:
+        '200':
+          description: Đổi mã, tổ hợp, giá hoặc trạng thái SKU
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSku'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/AdminWriteDenied'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Không ghi thay đổi. Kiểm tra mã lỗi trước khi tiếp tục.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                properties:
+                  code:
+                    type: string
+                    enum:
+                      - SKU_CODE_TAKEN
+                      - VARIANT_EXISTS
+                      - INVALID_CATALOG_STATE
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+    delete:
+      operationId: deleteSku
+      summary: Xóa bản nháp chưa dùng của sku
+      tags:
+        - AdminCatalog
+      security:
+        - accessJwt: []
+      x-role: ADMIN
+      x-uc: UC-06
+      description: >-
+        Chỉ xóa nháp chưa mở bán, không có tham chiếu nghiệp vụ hoặc biến động kho. Dọn dữ liệu phụ trong cùng
+        giao dịch, giữ mã đã dùng để chặn tái sử dụng.
+      parameters:
+        - name: skuId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - $ref: '#/components/parameters/WriteGuard'
+      responses:
+        '204':
+          description: Xóa bản nháp chưa dùng của sku
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/AdminWriteDenied'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Không ghi thay đổi. Kiểm tra mã lỗi trước khi tiếp tục.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                properties:
+                  code:
+                    type: string
+                    enum:
+                      - NOT_UNUSED_DRAFT
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+  /api/v1/admin/inventory:
+    get:
+      operationId: listInventory
+      summary: Tìm tồn theo mã SKU hiện hành
+      tags:
+        - Inventory
+      security:
+        - accessJwt: []
+      x-role: ADMIN
+      x-uc: UC-07
+      description: Theo skuId tăng dần. available bằng onHand trừ reserved. Hiển thị cả SKU chưa bán.
+      parameters:
+        - in: query
+          name: code
+          schema:
+            type: string
+            pattern: \S
+          description: Lọc theo mã hiện hành.
+          required: false
+        - in: query
+          name: page
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+          description: Số trang, bắt đầu từ 1.
+          required: false
+        - in: query
+          name: limit
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Số phần tử tối đa mỗi trang.
+          required: false
+      responses:
+        '200':
+          description: Tìm tồn theo mã SKU hiện hành
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InventoryPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/AdminOnly'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+  /api/v1/admin/inventory/{skuId}:
+    get:
+      operationId: getInventory
+      summary: Đọc tồn của một SKU
+      tags:
+        - Inventory
+      security:
+        - accessJwt: []
+      x-role: ADMIN
+      x-uc: UC-07
+      parameters:
+        - name: skuId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Đọc tồn của một SKU
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Balance'
+              example:
+                skuId: 41
+                code: G41
+                onHand: 7
+                reserved: 2
+                available: 5
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/AdminOnly'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+  /api/v1/admin/inventory/{skuId}/adjustments:
+    post:
+      operationId: adjustInventory
+      summary: Ghi điều chỉnh kho có lý do
+      tags:
+        - Inventory
+      security:
+        - accessJwt: []
+      x-role: ADMIN
+      x-uc: UC-07
+      description: >-
+        delta là lượng tăng hoặc giảm có dấu. Kiểm tra số dư mới khi ghi. Tồn, lý do và biến động kho commit
+        cùng nhau. Không đổi reserved hay doanh số. Nếu chưa rõ kết quả, đối soát trước khi gửi tiếp, không
+        tự thử lại lệnh cộng trừ.
+      parameters:
+        - name: skuId
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/Id'
+        - $ref: '#/components/parameters/WriteGuard'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdjustInput'
+            example:
+              delta: 2
+              reason: Nhập bổ sung
+      responses:
+        '201':
+          description: Ghi điều chỉnh kho có lý do
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Adjustment'
+              example:
+                eventId: 11
+                occurredAt: '2026-01-02T03:00:00Z'
+                delta: 2
+                reason: Nhập bổ sung
+                balance:
+                  skuId: 41
+                  code: G41
+                  onHand: 7
+                  reserved: 2
+                  available: 5
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/AdminWriteDenied'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Không ghi thay đổi. Kiểm tra mã lỗi trước khi tiếp tục.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - code
+                properties:
+                  code:
+                    type: string
+                    enum:
+                      - BELOW_RESERVED
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+  /api/v1/admin/reports/sales:
+    get:
+      operationId: getSales
+      summary: Doanh số mô phỏng theo ngày Việt Nam
+      tags:
+        - Reporting
+      security:
+        - accessJwt: []
+      x-role: ADMIN
+      x-uc: UC-08
+      description: >-
+        Chỉ COMPLETED. Từ 00:00 ngày đầu đến trước 00:00 ngày sau ngày cuối theo Asia/Ho_Chi_Minh. Lọc closedAt,
+        đếm phiếu riêng biệt, cộng lượng và lượng nhân đơn giá đã chốt. Ba số bằng 0 khi kỳ trống. Đầu kỳ sau
+        cuối kỳ trả 422.
+      parameters:
+        - in: query
+          name: fromDate
+          schema:
+            type: string
+            format: date
+          description: Ngày đầu, gồm cả ngày.
+          required: true
+        - in: query
+          name: toDate
+          schema:
+            type: string
+            format: date
+          description: Ngày cuối, gồm cả ngày.
+          required: true
+      responses:
+        '200':
+          description: Doanh số mô phỏng theo ngày Việt Nam
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Sales'
+              example:
+                fromDate: '2026-01-02'
+                toDate: '2026-01-02'
+                ticketCount: 2
+                unitCount: 2
+                totalVnd: 1000000
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/AdminOnly'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+components:
+  securitySchemes:
+    accessJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Xác minh JWT và đối chiếu sub, sid, quyền và hiệu lực phiên tại PostgreSQL trên mỗi request
+        được bảo vệ.
+    refreshCookie:
+      in: cookie
+      type: apiKey
+      name: __Host-nt_refresh
+      description: Mã ngẫu nhiên HttpOnly, chỉ Identity đọc cho refresh và logout. Không cấp quyền đọc hoặc
+        ghi nghiệp vụ.
+  schemas:
+    Vnd:
+      type: integer
+      minimum: 0
+      description: Số đồng Việt Nam
+    Id:
+      type: integer
+      minimum: 1
+    CreateTicket:
+      type: object
+      additionalProperties: false
+      required:
+        - purchaseSource
+        - items
+      properties:
+        purchaseSource:
+          enum:
+            - BUY_NOW
+            - CART
+        items:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          description: Mỗi skuId chỉ xuất hiện một lần. Backend kiểm tra cả trường hợp hai dòng khác số lượng
+            hoặc giá nhưng trùng skuId.
+          items:
+            type: object
+            additionalProperties: false
+            required:
+              - skuId
+              - quantity
+              - expectedPrice
+            properties:
+              skuId:
+                $ref: '#/components/schemas/Id'
+              quantity:
+                type: integer
+                minimum: 1
+              expectedPrice:
+                $ref: '#/components/schemas/Vnd'
+                description: Đơn giá khách đã đồng ý. Máy chủ đối chiếu giá danh mục khi đặt mới.
+      if:
+        properties:
+          purchaseSource:
+            const: BUY_NOW
+      then:
+        properties:
+          items:
+            maxItems: 1
+    TicketSummary:
+      type: object
+      required:
+        - ticketId
+        - status
+        - totalVnd
+      properties:
+        ticketId:
+          $ref: '#/components/schemas/Id'
+        status:
+          enum:
+            - PENDING
+            - COMPLETED
+            - CANCELLED
+            - REJECTED
+        totalVnd:
+          $ref: '#/components/schemas/Vnd'
+    PriceChanged:
+      type: object
+      required:
+        - code
+        - changes
+        - newTotalVnd
+      properties:
+        code:
+          const: PRICE_CHANGED
+        newTotalVnd:
+          $ref: '#/components/schemas/Vnd'
+          description: Tổng mới của tất cả dòng được chọn, kể cả dòng giữ nguyên giá.
+        changes:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required:
+              - skuId
+              - expectedPrice
+              - currentPrice
+            properties:
+              skuId:
+                $ref: '#/components/schemas/Id'
+              expectedPrice:
+                $ref: '#/components/schemas/Vnd'
+              currentPrice:
+                $ref: '#/components/schemas/Vnd'
+    ItemConflict:
+      type: object
+      required:
+        - code
+        - skuIds
+      properties:
+        code:
+          enum:
+            - INSUFFICIENT_STOCK
+            - SKU_UNAVAILABLE
+        skuIds:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Id'
+    KeyConflict:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          const: IDEMPOTENCY_CONFLICT
+    Malformed:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          const: BAD_REQUEST
+    Unauthorized:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          const: UNAUTHENTICATED
+    Forbidden:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          const: CUSTOMER_REQUIRED
+    Invalid:
+      type: object
+      required:
+        - code
+        - field
+      properties:
+        code:
+          const: INVALID_PURCHASE
+        field:
+          type: string
+          minLength: 1
+    Unavailable:
+      type: object
+      required:
+        - code
+      properties:
+        code:
+          const: TEMPORARILY_UNAVAILABLE
+    Credentials:
+      type: object
+      additionalProperties: false
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+          writeOnly: true
+    Account:
+      type: object
+      additionalProperties: false
+      required:
+        - accountId
+        - email
+        - role
+      properties:
+        accountId:
+          $ref: '#/components/schemas/Id'
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum:
+            - CUSTOMER
+            - ADMIN
+    RegisteredCustomer:
+      type: object
+      additionalProperties: false
+      required:
+        - accountId
+        - email
+        - role
+      properties:
+        accountId:
+          $ref: '#/components/schemas/Id'
+        email:
+          type: string
+          format: email
+        role:
+          const: CUSTOMER
+    Login:
+      type: object
+      additionalProperties: false
+      required:
+        - account
+        - accessToken
+        - tokenType
+        - accessExpiresAt
+        - sessionExpiresAt
+      properties:
+        account:
+          $ref: '#/components/schemas/Account'
+        accessToken:
+          type: string
+          minLength: 1
+          description: JWT ngắn hạn. Chỉ giữ trong bộ nhớ client.
+        tokenType:
+          const: Bearer
+        accessExpiresAt:
+          type: string
+          format: date-time
+          description: Thời điểm hết hạn của JWT, tối đa bằng hạn tuyệt đối của phiên.
+        sessionExpiresAt:
+          type: string
+          format: date-time
+          description: Hạn tuyệt đối cố định. Phiên có thể kết thúc sớm hơn do thu hồi hoặc admin nhàn rỗi.
+    Category:
+      type: object
+      additionalProperties: false
+      required:
+        - categoryId
+        - parentId
+        - name
+      properties:
+        categoryId:
+          $ref: '#/components/schemas/Id'
+        parentId:
+          oneOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+        name:
+          type: string
+          pattern: \S
+    Sport:
+      type: object
+      additionalProperties: false
+      required:
+        - sportId
+        - name
+      properties:
+        sportId:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+          pattern: \S
+    Taxonomy:
+      type: object
+      additionalProperties: false
+      required:
+        - categories
+        - sports
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+          minItems: 0
+        sports:
+          type: array
+          items:
+            $ref: '#/components/schemas/Sport'
+          minItems: 0
+    Image:
+      type: object
+      additionalProperties: false
+      required:
+        - imageRef
+        - skuId
+      properties:
+        imageRef:
+          type: string
+          pattern: \S
+        skuId:
+          oneOf:
+            - $ref: '#/components/schemas/Id'
+            - type: 'null'
+    SkuView:
+      type: object
+      additionalProperties: false
+      required:
+        - skuId
+        - code
+        - color
+        - size
+        - priceVnd
+        - available
+        - sellable
+      properties:
+        skuId:
+          $ref: '#/components/schemas/Id'
+        code:
+          type: string
+          pattern: \S
+        color:
+          type:
+            - string
+            - 'null'
+        size:
+          type:
+            - string
+            - 'null'
+        priceVnd:
+          $ref: '#/components/schemas/Vnd'
+        available:
+          type: integer
+          minimum: 0
+        sellable:
+          type: boolean
+    ProductPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          pattern: \S
+        description:
+          type:
+            - string
+            - 'null'
+        categoryId:
+          $ref: '#/components/schemas/Id'
+        sportIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 0
+          uniqueItems: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/Image'
+          minItems: 0
+        status:
+          type: string
+          enum:
+            - DRAFT
+            - ACTIVE
+            - STOPPED
+      minProperties: 1
+    Product:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - description
+        - categoryId
+        - sportIds
+        - images
+        - status
+        - skus
+        - productId
+      properties:
+        name:
+          type: string
+          pattern: \S
+        description:
+          type:
+            - string
+            - 'null'
+        categoryId:
+          $ref: '#/components/schemas/Id'
+        sportIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 0
+          uniqueItems: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/Image'
+          minItems: 0
+        status:
+          const: ACTIVE
+        skus:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkuView'
+          minItems: 1
+        productId:
+          $ref: '#/components/schemas/Id'
+    SkuInput:
+      type: object
+      additionalProperties: false
+      required:
+        - code
+        - priceVnd
+      properties:
+        code:
+          type: string
+          pattern: \S
+        color:
+          type:
+            - string
+            - 'null'
+        size:
+          type:
+            - string
+            - 'null'
+        priceVnd:
+          $ref: '#/components/schemas/Vnd'
+        status:
+          type: string
+          enum:
+            - DRAFT
+            - ACTIVE
+            - STOPPED
+          default: DRAFT
+    SkuPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          pattern: \S
+        color:
+          type:
+            - string
+            - 'null'
+        size:
+          type:
+            - string
+            - 'null'
+        priceVnd:
+          $ref: '#/components/schemas/Vnd'
+        status:
+          type: string
+          enum:
+            - DRAFT
+            - ACTIVE
+            - STOPPED
+          default: DRAFT
+      minProperties: 1
+    AdminSku:
+      type: object
+      additionalProperties: false
+      required:
+        - skuId
+        - code
+        - color
+        - size
+        - priceVnd
+        - available
+        - sellable
+        - status
+        - productId
+      properties:
+        skuId:
+          $ref: '#/components/schemas/Id'
+        code:
+          type: string
+          pattern: \S
+        color:
+          type:
+            - string
+            - 'null'
+        size:
+          type:
+            - string
+            - 'null'
+        priceVnd:
+          $ref: '#/components/schemas/Vnd'
+        available:
+          type: integer
+          minimum: 0
+        sellable:
+          type: boolean
+        status:
+          type: string
+          enum:
+            - DRAFT
+            - ACTIVE
+            - STOPPED
+        productId:
+          $ref: '#/components/schemas/Id'
+    AdminProduct:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - description
+        - categoryId
+        - sportIds
+        - images
+        - status
+        - productId
+        - skus
+      properties:
+        name:
+          type: string
+          pattern: \S
+        description:
+          type:
+            - string
+            - 'null'
+        categoryId:
+          $ref: '#/components/schemas/Id'
+        sportIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 0
+          uniqueItems: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/Image'
+          minItems: 0
+        status:
+          type: string
+          enum:
+            - DRAFT
+            - ACTIVE
+            - STOPPED
+        productId:
+          $ref: '#/components/schemas/Id'
+        skus:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminSku'
+          minItems: 0
+    Products:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - page
+        - limit
+        - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Product'
+          minItems: 0
+        page:
+          type: integer
+          minimum: 1
+        limit:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    AdminProducts:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - page
+        - limit
+        - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminProduct'
+          minItems: 0
+        page:
+          type: integer
+          minimum: 1
+        limit:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    CartLine:
+      type: object
+      additionalProperties: false
+      required:
+        - skuId
+        - code
+        - color
+        - size
+        - priceVnd
+        - available
+        - sellable
+        - name
+        - quantity
+      properties:
+        skuId:
+          $ref: '#/components/schemas/Id'
+        code:
+          type: string
+          pattern: \S
+        color:
+          type:
+            - string
+            - 'null'
+        size:
+          type:
+            - string
+            - 'null'
+        priceVnd:
+          $ref: '#/components/schemas/Vnd'
+        available:
+          type: integer
+          minimum: 0
+        sellable:
+          type: boolean
+        name:
+          type: string
+          pattern: \S
+        quantity:
+          type: integer
+          minimum: 1
+    Cart:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - totalVnd
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartLine'
+          minItems: 0
+        totalVnd:
+          $ref: '#/components/schemas/Vnd'
+    AddLine:
+      type: object
+      additionalProperties: false
+      required:
+        - skuId
+        - quantityToAdd
+      properties:
+        skuId:
+          $ref: '#/components/schemas/Id'
+        quantityToAdd:
+          type: integer
+          minimum: 1
+    SetLine:
+      type: object
+      additionalProperties: false
+      required:
+        - quantity
+      properties:
+        quantity:
+          type: integer
+          minimum: 1
+    TicketLine:
+      type: object
+      additionalProperties: false
+      required:
+        - skuId
+        - code
+        - name
+        - color
+        - size
+        - quantity
+        - unitPriceVnd
+      properties:
+        skuId:
+          $ref: '#/components/schemas/Id'
+        code:
+          type: string
+          pattern: \S
+        name:
+          type: string
+          pattern: \S
+        color:
+          type:
+            - string
+            - 'null'
+        size:
+          type:
+            - string
+            - 'null'
+        quantity:
+          type: integer
+          minimum: 1
+        unitPriceVnd:
+          $ref: '#/components/schemas/Vnd'
+    TicketListItem:
+      type: object
+      additionalProperties: false
+      required:
+        - ticketId
+        - status
+        - purchaseSource
+        - createdAt
+        - closedAt
+        - totalVnd
+      properties:
+        ticketId:
+          $ref: '#/components/schemas/Id'
+        status:
+          type: string
+          enum:
+            - PENDING
+            - COMPLETED
+            - CANCELLED
+            - REJECTED
+        purchaseSource:
+          type: string
+          enum:
+            - BUY_NOW
+            - CART
+        createdAt:
+          type: string
+          format: date-time
+        closedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        totalVnd:
+          $ref: '#/components/schemas/Vnd'
+    Ticket:
+      type: object
+      additionalProperties: false
+      required:
+        - ticketId
+        - status
+        - purchaseSource
+        - createdAt
+        - closedAt
+        - totalVnd
+        - items
+        - rejectionReason
+      properties:
+        ticketId:
+          $ref: '#/components/schemas/Id'
+        status:
+          type: string
+          enum:
+            - PENDING
+            - COMPLETED
+            - CANCELLED
+            - REJECTED
+        purchaseSource:
+          type: string
+          enum:
+            - BUY_NOW
+            - CART
+        createdAt:
+          type: string
+          format: date-time
+        closedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        totalVnd:
+          $ref: '#/components/schemas/Vnd'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketLine'
+          minItems: 1
+        rejectionReason:
+          type:
+            - string
+            - 'null'
+    AdminTicket:
+      type: object
+      additionalProperties: false
+      required:
+        - ticketId
+        - status
+        - purchaseSource
+        - createdAt
+        - closedAt
+        - totalVnd
+        - items
+        - rejectionReason
+        - customerId
+      properties:
+        ticketId:
+          $ref: '#/components/schemas/Id'
+        status:
+          type: string
+          enum:
+            - PENDING
+            - COMPLETED
+            - CANCELLED
+            - REJECTED
+        purchaseSource:
+          type: string
+          enum:
+            - BUY_NOW
+            - CART
+        createdAt:
+          type: string
+          format: date-time
+        closedAt:
+          oneOf:
+            - type: string
+              format: date-time
+            - type: 'null'
+        totalVnd:
+          $ref: '#/components/schemas/Vnd'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketLine'
+          minItems: 1
+        rejectionReason:
+          type:
+            - string
+            - 'null'
+        customerId:
+          $ref: '#/components/schemas/Id'
+    RejectInput:
+      type: object
+      additionalProperties: false
+      required:
+        - reason
+      properties:
+        reason:
+          type: string
+          pattern: \S
+    TicketPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - page
+        - limit
+        - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketListItem'
+          minItems: 0
+        page:
+          type: integer
+          minimum: 1
+        limit:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    CancelledTicket:
+      type: object
+      additionalProperties: false
+      required:
+        - ticketId
+        - status
+        - closedAt
+      properties:
+        ticketId:
+          $ref: '#/components/schemas/Id'
+        status:
+          const: CANCELLED
+        closedAt:
+          type: string
+          format: date-time
+    CompletedTicket:
+      type: object
+      additionalProperties: false
+      required:
+        - ticketId
+        - status
+        - closedAt
+      properties:
+        ticketId:
+          $ref: '#/components/schemas/Id'
+        status:
+          const: COMPLETED
+        closedAt:
+          type: string
+          format: date-time
+    RejectedTicket:
+      type: object
+      additionalProperties: false
+      required:
+        - ticketId
+        - status
+        - closedAt
+        - reason
+      properties:
+        ticketId:
+          $ref: '#/components/schemas/Id'
+        status:
+          const: REJECTED
+        closedAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          pattern: \S
+    Balance:
+      type: object
+      additionalProperties: false
+      required:
+        - skuId
+        - code
+        - onHand
+        - reserved
+        - available
+      properties:
+        skuId:
+          $ref: '#/components/schemas/Id'
+        code:
+          type: string
+          pattern: \S
+        onHand:
+          type: integer
+          minimum: 0
+        reserved:
+          type: integer
+          minimum: 0
+        available:
+          type: integer
+          minimum: 0
+    AdjustInput:
+      type: object
+      additionalProperties: false
+      required:
+        - delta
+        - reason
+      properties:
+        delta:
+          type: integer
+          not:
+            const: 0
+        reason:
+          type: string
+          pattern: \S
+    Adjustment:
+      type: object
+      additionalProperties: false
+      required:
+        - eventId
+        - occurredAt
+        - delta
+        - reason
+        - balance
+      properties:
+        eventId:
+          $ref: '#/components/schemas/Id'
+        occurredAt:
+          type: string
+          format: date-time
+        delta:
+          type: integer
+          not:
+            const: 0
+        reason:
+          type: string
+          pattern: \S
+        balance:
+          $ref: '#/components/schemas/Balance'
+    InventoryPage:
+      type: object
+      additionalProperties: false
+      required:
+        - items
+        - page
+        - limit
+        - total
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Balance'
+          minItems: 0
+        page:
+          type: integer
+          minimum: 1
+        limit:
+          type: integer
+          minimum: 1
+        total:
+          type: integer
+          minimum: 0
+    Sales:
+      type: object
+      additionalProperties: false
+      required:
+        - fromDate
+        - toDate
+        - ticketCount
+        - unitCount
+        - totalVnd
+      properties:
+        fromDate:
+          type: string
+          format: date
+        toDate:
+          type: string
+          format: date
+        ticketCount:
+          type: integer
+          minimum: 0
+        unitCount:
+          type: integer
+          minimum: 0
+        totalVnd:
+          $ref: '#/components/schemas/Vnd'
+    SkuSubscription:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - skuIds
+      properties:
+        type:
+          const: sku.subscribe
+        skuIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 1
+          uniqueItems: true
+    SkuUpdate:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - skuId
+        - priceVnd
+        - available
+        - sellable
+        - revision
+      properties:
+        type:
+          const: sku.updated
+        skuId:
+          $ref: '#/components/schemas/Id'
+        priceVnd:
+          $ref: '#/components/schemas/Vnd'
+        available:
+          type: integer
+          minimum: 0
+        sellable:
+          type: boolean
+        revision:
+          type: integer
+          minimum: 1
+    SubscriptionError:
+      type: object
+      additionalProperties: false
+      required:
+        - type
+        - code
+      properties:
+        type:
+          const: sku.error
+        code:
+          type: string
+          enum:
+            - INVALID_SUBSCRIPTION
+            - SKU_UNAVAILABLE
+    NewProduct:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - categoryId
+      properties:
+        name:
+          type: string
+          pattern: \S
+        description:
+          type:
+            - string
+            - 'null'
+        categoryId:
+          $ref: '#/components/schemas/Id'
+        sportIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 0
+          uniqueItems: true
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/Image'
+          minItems: 0
+        status:
+          const: DRAFT
+  responses:
+    LoginRequired:
+      description: Chưa có phiên hợp lệ. Yêu cầu đăng nhập.
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+          example: Bearer realm="nt-store"
+          description: Thiếu hoặc sai access JWT, phiên hết hạn hoặc đã thu hồi.
+        Cache-Control:
+          required: true
+          schema:
+            type: string
+            const: no-store
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Unauthorized'
+          example:
+            code: UNAUTHENTICATED
+    CustomerOnly:
+      description: Đã đăng nhập nhưng vai trò không phải khách.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Forbidden'
+          example:
+            code: CUSTOMER_REQUIRED
+    BadRequest:
+      description: Cú pháp sai, thiếu header bắt buộc, JSON hỏng hoặc gửi body ngoài hợp đồng.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Malformed'
+          example:
+            code: BAD_REQUEST
+    UnsupportedMediaType:
+      description: Kiểu dữ liệu của body không được hỗ trợ. Gửi application/json.
+    InvalidPurchase:
+      description: JSON đọc được nhưng sai cấu trúc hoặc quy tắc đầu vào, kể cả nhiều dòng cùng skuId.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Invalid'
+          example:
+            code: INVALID_PURCHASE
+            field: items[0].quantity
+    Unavailable:
+      description: Tạm thời chưa xử lý được. Nếu thử lại, giữ nguyên tài khoản, khóa và nội dung.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Unavailable'
+          example:
+            code: TEMPORARILY_UNAVAILABLE
+    MissingTicket:
+      description: Phiếu không tồn tại hoặc thuộc khách khác. Cùng status, body và chính sách cache. Không trả
+        mã, trạng thái hoặc chủ phiếu.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+            properties:
+              code:
+                type: string
+                enum:
+                  - TICKET_NOT_FOUND
+          example:
+            code: TICKET_NOT_FOUND
+      headers:
+        Cache-Control:
+          required: true
+          schema:
+            const: no-store
+    NotFound:
+      description: Tài nguyên không tồn tại trong phạm vi được đọc.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+            properties:
+              code:
+                type: string
+                enum:
+                  - NOT_FOUND
+    AdminOnly:
+      description: Cần quyền quản trị.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+            properties:
+              code:
+                type: string
+                enum:
+                  - ADMIN_REQUIRED
+          example:
+            code: ADMIN_REQUIRED
+    InvalidInput:
+      description: Trường sai quy tắc hoặc thiếu giá trị bắt buộc.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+              - field
+            properties:
+              code:
+                const: INVALID_INPUT
+              field:
+                type: string
+                pattern: \S
+    OriginDenied:
+      description: Yêu cầu ghi vi phạm chính sách cùng origin hoặc thiếu header bắt buộc.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+            properties:
+              code:
+                type: string
+                enum:
+                  - CSRF_REJECTED
+          example:
+            code: CSRF_REJECTED
+    CustomerWriteDenied:
+      description: Bị chặn bởi kiểm tra nguồn gửi hoặc sai vai trò khách.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+            properties:
+              code:
+                type: string
+                enum:
+                  - CSRF_REJECTED
+                  - CUSTOMER_REQUIRED
+          example:
+            code: CSRF_REJECTED
+    AdminWriteDenied:
+      description: Bị chặn bởi kiểm tra nguồn gửi hoặc sai vai trò quản trị.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+            properties:
+              code:
+                type: string
+                enum:
+                  - CSRF_REJECTED
+                  - ADMIN_REQUIRED
+          example:
+            code: CSRF_REJECTED
+    RateLimited:
+      description: Quá nhiều lần thử. Tạm dừng trước khi thử tiếp.
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - code
+            properties:
+              code:
+                type: string
+                enum:
+                  - RATE_LIMITED
+          example:
+            code: RATE_LIMITED
+    RefreshRequired:
+      description: Không có refresh hợp lệ hoặc phiên đã kết thúc. Đăng nhập lại. Không tiết lộ lý do cụ thể.
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+          example: Session realm="nt-store"
+          description: Quy ước nội bộ cho thao tác cần cookie.
+        Cache-Control:
+          required: true
+          schema:
+            type: string
+            const: no-store
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Unauthorized'
+          example:
+            code: UNAUTHENTICATED
+    InvalidCredentials:
+      description: Thông tin đăng nhập không hợp lệ. Phản hồi chung cho email không tồn tại hoặc sai mật khẩu.
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema:
+            type: string
+          example: Session realm="nt-store"
+          description: Quy ước nội bộ cho đăng nhập.
+        Cache-Control:
+          required: true
+          schema:
+            type: string
+            const: no-store
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Unauthorized'
+          example:
+            code: UNAUTHENTICATED
+  parameters:
+    WriteGuard:
+      name: X-NT-Request
+      required: true
+      description: Dấu hiệu cố định cho mọi lệnh ghi từ web cùng origin, kể cả đăng nhập và đăng ký. Không phải
+        bí mật. Kiểm tra Origin trên server.
+      schema:
+        type: string
+        const: '1'
+      example: '1'
+      in: header
+x-websocket:
+  path: /api/v1/ws/skus
+  transport: wss
+  x-role: PUBLIC
+  x-uc: UC-01, UC-03, UC-04
+  description: >-
+    Một thông điệp JSON mỗi frame ứng dụng. Đăng ký thay thế danh sách hiện tại. Phản hồi bằng sku.updated chứa
+    giá trị tuyệt đối từng SKU công khai, trước hết gửi ảnh chụp hiện hành. SKU chưa từng công khai hoặc không
+    tồn tại trả cùng SKU_UNAVAILABLE, không lộ thông tin nháp. SKU đang theo dõi khi ngừng bán gửi sellable=false.
+    Chỉ phát sau commit. Revision tăng theo SKU trong kết nối. Bỏ sự kiện cũ hoặc trùng. Khi nối lại đăng ký
+    lại, lấy ảnh chụp và bỏ dữ liệu kết nối cũ. Không tự đổi lượng, giá đã đồng ý hay nội dung thử lại.
+  messages:
+    SkuSubscription:
+      direction: clientToServer
+      schema:
+        $ref: '#/components/schemas/SkuSubscription'
+      example:
+        type: sku.subscribe
+        skuIds:
+          - 41
+          - 42
+    SkuUpdate:
+      direction: serverToClient
+      schema:
+        $ref: '#/components/schemas/SkuUpdate'
+      example:
+        type: sku.updated
+        skuId: 41
+        priceVnd: 550000
+        available: 3
+        sellable: true
+        revision: 12
+    SubscriptionError:
+      direction: serverToClient
+      schema:
+        $ref: '#/components/schemas/SubscriptionError'
+      example:
+        type: sku.error
+        code: INVALID_SUBSCRIPTION
+  x-origin: Chỉ cho phép Origin chính xác của web khi bắt tay. Không dùng cookie để mở rộng dữ liệu công khai.
+    Không nhận lệnh thay đổi nghiệp vụ.
+x-browser-policy:
+  writeMethods:
+    - POST
+    - PUT
+    - PATCH
+    - DELETE
+  origin: >-
+    So khớp chính xác scheme, host và port với origin đã cấu hình. Khi Origin thiếu mới xét origin của Referer.
+    Từ chối null, sai nguồn hoặc không xác minh được. Không cấp CORS cho nguồn khác.
+  header: 'X-NT-Request: 1'
+  failure: 403 CSRF_REJECTED trước khi xử lý nghiệp vụ. Ngoại lệ này cụ thể hơn lỗi thiếu các header nghiệp
+    vụ.
+x-session-policy:
+  customerMaxSeconds: 604800
+  adminMaxSeconds: 28800
+  adminIdleSeconds: 1800
+  accessTargetSeconds: 600
+  activity: Chỉ thao tác nghiệp vụ do admin chủ động thực hiện. Không gia hạn khi refresh, kiểm tra /me, tải
+    nền hoặc WebSocket.
+  revocation: Mọi access JWT của sid bị từ chối ngay sau commit thu hồi.

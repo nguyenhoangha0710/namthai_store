@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+.vite/
+.npm/
+__pycache__/
+*.py[cod]
+.venv/
+
+# Local environment and keys
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.key
+*.p12
+*.pfx
+*.pem
+
+# Local data and logs
+*.sqlite
+*.sqlite3
+*.db
+*.log
+*.dump
+.DS_Store
+Thumbs.db
