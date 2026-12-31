@@ -1,7 +1,19 @@
-# Nam Thái Store • Hồ sơ đặc tả
+# Nam Thái Store
 
 **Phiên bản 1.1 · Mua ngay hoặc mua từ giỏ**
-Website bán đồ thể thao với quy trình đặt mua và kho mô phỏng. Tài liệu phục vụ thảo luận trước khi thiết kế chi tiết và viết mã.
+Website bán đồ thể thao với quy trình đặt mua và kho mô phỏng. Đã có khung API NestJS và tài liệu đặc tả. Các chức năng bán hàng chưa được triển khai.
+
+## Chạy API cục bộ
+
+Tại thư mục gốc, dùng Node.js 26 và npm 11. Chạy npm ci cho lần cài sạch. Làm theo [bài 25](docs/25-project-initialization.md) để hiểu luồng khởi động và cách kiểm tra.
+
+```powershell
+npm ci
+npm run check
+npm run start:api
+```
+
+Mở [GET /health](http://127.0.0.1:3000/health) khi server đang chạy. Phản hồi mong đợi là `{"status":"ok"}`. Đây là kiểm tra tiến trình. Dùng Ctrl+C để dừng.
 
 ## Cách đọc
 
@@ -31,6 +43,7 @@ Website bán đồ thể thao với quy trình đặt mua và kho mô phỏng. T
 | [22 · Package Manager và Workspace](docs/22-package-manager-workspace.md) | So sánh npm, pnpm, Yarn và [chạy lab npm Workspaces ngoại tuyến](docs/22-workspace-lab.py) |
 | [23 · Git Strategy, GitHub Flow và Conventional Commits](docs/23-git-strategy.md) | Xem lịch sử thật, phân biệt staging, commit, nhánh và PR |
 | [24 · AI-Assisted Development và AGENTS.md](docs/24-ai-assisted-development.md) | Thử review luồng hủy phiếu theo spec và [hướng dẫn cho AI](AGENTS.md) |
+| [25 · Project Initialization](docs/25-project-initialization.md) | Cài sạch npm Workspaces, build NestJS, kiểm tra mã và gọi thử HTTP |
 | [ADR-011 · Git Strategy và Commit Convention](docs/adr-011-github-flow.md) | Đã chốt GitHub Flow, Conventional Commits và review trước khi merge vào main |
 | [ADR-010 · Package manager và workspace](docs/adr-010-npm-workspaces.md) | Đã chốt npm Workspaces, phụ thuộc theo ứng dụng và một lockfile gốc |
 | [ADR-009 · Phạm vi Git repository](docs/adr-009-repository.md) | Đã chốt Monorepo cho tài liệu, API và web. API trước, giao diện sau |
@@ -81,7 +94,7 @@ Số thứ tự dưới đây dùng để dễ đọc. Tra mã QD trong [sổ qu
 
 ## Phạm vi hiện hành
 
-[SRS 1.1](docs/05-srs.md) áp dụng QD-25 đến QD-27 và bổ sung QD-28 đến QD-30 về xác thực sau [Final Review 1.0](docs/07-final-review.md). Xem [thiết kế hai luồng và WebSocket](docs/08-system-design.md), [ERD và SQL](docs/13-database-design.md) và [ca nghiệm thu](docs/04-kiem-thu-nghiem-thu.md). Chưa triển khai ứng dụng.
+[SRS 1.1](docs/05-srs.md) áp dụng QD-25 đến QD-27 và bổ sung QD-28 đến QD-30 về xác thực sau [Final Review 1.0](docs/07-final-review.md). Xem [thiết kế hai luồng và WebSocket](docs/08-system-design.md), [ERD và SQL](docs/13-database-design.md) và [ca nghiệm thu](docs/04-kiem-thu-nghiem-thu.md). Đã có khung API cục bộ, chưa nối database hoặc dựng giao diện.
 
 ## Truy vết yêu cầu
 

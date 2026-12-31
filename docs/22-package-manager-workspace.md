@@ -81,7 +81,7 @@ Trong lúc phát triển, dùng `npm install` để thêm hoặc đồng bộ ph
 
 ## 4. Lệnh theo tình huống
 
-Các ví dụ sau dành cho lúc workspace đã có đủ package tương ứng. Hiện chỉ chạy bài lab ở mục 5.
+Các ví dụ sau dành cho lúc workspace đã có đủ package tương ứng. Đã có workspace API theo [bài 25](25-project-initialization.md). Workspace web sẽ được bổ sung sau.
 
 | Mục đích | Lệnh minh họa từ gốc |
 | --- | --- |
@@ -118,7 +118,7 @@ Python tạo thư mục tạm, ghi hai package mẫu, gọi npm ngoại tuyến 
 | [pnpm](https://pnpm.io/workspaces) | pnpm-workspace.yaml | pnpm-lock.yaml | Hữu ích nếu muốn quy định rõ phụ thuộc nội bộ qua workspace: và dùng bộ lưu trữ chia sẻ |
 | [Yarn](https://yarnpkg.com/features/workspaces) | workspaces trong package.json gốc | yarn.lock | Có cơ chế quản lý quy tắc giữa nhiều workspace, phù hợp khi nhóm đã dùng hệ công cụ Yarn |
 
-**Quyết định 4A** · Chọn npm Workspaces vì hiện bắt đầu với một API, thêm một web sau và đã kiểm chứng được cách chạy từng app. Dùng một package manager và một lockfile gốc cho workspace. Chưa cần thêm công cụ điều phối build. Chọn phiên bản Node và npm cho dự án trong bước setup.
+**Quyết định 4A** · Chọn npm Workspaces vì hiện bắt đầu với một API, thêm một web sau và đã kiểm chứng được cách chạy từng app. Dùng một package manager và một lockfile gốc cho workspace. Chưa cần thêm công cụ điều phối build. Bước setup dùng Node 26 và npm 11.
 
 ## 7. Review
 

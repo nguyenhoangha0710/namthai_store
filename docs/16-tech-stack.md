@@ -10,7 +10,7 @@
 
 **Lý do** · Frontend và backend dùng cùng TypeScript. Hai phía giao tiếp qua [OpenAPI đang review](15-tickets.openapi.yaml) và vẫn kiểm tra JSON lúc chạy. Giữ các kiểu dữ liệu trao đổi tách khỏi entity lưu trữ. PostgreSQL hỗ trợ kiểm chứng khóa duy nhất, ghi có điều kiện và rollback với nhiều kết nối. Chi phí chuyển từ bài lab là viết migration riêng và kiểm thử lại trên PostgreSQL.
 
-**Quyết định bổ sung** · [ADR-007](adr-007-typeorm.md) chốt TypeORM với PostgreSQL và TypeORM Migrations. [ADR-008](adr-008-frontend.md) chốt tổ chức frontend theo tính năng, React Router, Hooks, Context và TanStack Query. Giữ nguyên phạm vi đặt mua mô phỏng. Chưa khởi tạo mã ứng dụng.
+**Quyết định bổ sung** · [ADR-007](adr-007-typeorm.md) chốt TypeORM với PostgreSQL và TypeORM Migrations. [ADR-008](adr-008-frontend.md) chốt tổ chức frontend theo tính năng, React Router, Hooks, Context và TanStack Query. Giữ nguyên phạm vi đặt mua mô phỏng. Đã [khởi tạo khung API](25-project-initialization.md) theo ADR-009 đến ADR-011.
 
 **Căn cứ** · [SRS 1.1](05-srs.md) xác định hành vi. [ADR-001](adr-001-kien-truc.md) đến [ADR-004](adr-004-transaction-concurrency-idempotency.md) xác định kiến trúc và ranh giới giao dịch. Công nghệ là cách hiện thực các quyết định đó. Tài liệu này chưa thay đổi trạng thái các ADR hay hợp đồng đang review.
 
@@ -89,4 +89,4 @@ Các đối tượng kết nối chỉ nằm ở Infrastructure. Application ki�
 
 Máy hiện có [Node.js 26](https://nodejs.org/en/about/previous-releases), npm, JDK 17, .NET SDK 6 và 9, Python 3.12, Git, Docker CLI và Compose. JDK 17 đáp ứng mức tối thiểu của [Spring Boot 4.2](https://docs.spring.io/spring-boot/system-requirements.html). Nếu chọn C# cho dự án mới, ưu tiên [.NET 10 LTS](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) và cài thêm SDK phù hợp. Lệnh Docker báo không đọc được cấu hình trong môi trường kiểm tra. Chưa xác nhận Docker Engine hoặc kết nối PostgreSQL.
 
-**Còn mở** · Công cụ build frontend (đề xuất Vite), phiên bản phụ thuộc, bộ kiểm thử, nơi triển khai và ngân sách. Chưa cài thêm package hay dịch vụ.
+**Còn mở** · Công cụ build frontend (đề xuất Vite), kiểm thử nghiệp vụ, nơi triển khai và ngân sách. Khung API dùng Node 26, npm 11, NestJS 12, TypeScript 6 và node:test. Các phiên bản cài đặt được ghi tại [lockfile](../package-lock.json).

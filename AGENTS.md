@@ -26,12 +26,13 @@ Chọn lệnh theo phạm vi và kiểm tra cấu hình thực tế trước khi
 
 | Thay đổi | Kiểm tra có sẵn |
 | --- | --- |
+| Mã nguồn API và cấu hình workspace | `npm run check` tại gốc sau khi cài phụ thuộc. Chạy riêng API bằng `npm run test --workspace=@nt/api` |
 | Hợp đồng API | `python docs/15-check-contract.py` với PyYAML và jsonschema |
 | Mô hình lựa chọn giỏ | `node --test docs/19-cart-state.test.mts` |
 | Ví dụ npm Workspaces | `python docs/22-workspace-lab.py` với Node và npm |
 | Tài liệu và hướng dẫn | Kiểm tra liên kết, ví dụ lệnh, trạng thái quyết định và diff |
 
-Đây là kiểm tra tài liệu và mô hình mẫu. Chỉ chạy lệnh ứng dụng khi manifest và script tương ứng tồn tại. Không suy ra backend, database hoặc CI đã chạy từ kết quả lab.
+Dùng Node 26 và npm 11 theo [bài 25](docs/25-project-initialization.md). Khi cài sạch, chạy `npm ci` từ gốc. Tách kết quả kiểm tra API với kiểm tra tài liệu và mô hình mẫu. Không suy ra database hoặc CI đã chạy từ kết quả lab.
 
 ## Code Review Rules
 

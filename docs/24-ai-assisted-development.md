@@ -88,6 +88,8 @@ Thử trả lời trước khi xem gợi ý. Dòng nào làm lộ trạng thái?
 
 ## 5. Review nhánh của chính bài này
 
+Nhánh của bài này đã được duyệt và tích hợp tại `77c1fd3`. Xem lại bằng `git diff 6475ba6..77c1fd3 -- AGENTS.md`. Tiếp theo · [Bài 25 · Project Initialization](25-project-initialization.md).
+
 Từ thư mục NT Store, khi đang đứng trên nhánh `docs/ai-assisted-development`, chạy các lệnh chỉ đọc sau trước khi merge.
 
 ```powershell
