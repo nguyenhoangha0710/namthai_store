@@ -1,0 +1,37 @@
+# NT Store · Hướng dẫn làm việc trong repository
+
+Áp dụng cho toàn repo. Trao đổi bằng tiếng Việt. Đây là dự án học theo đặc tả. Trước khi viết code, giải thích ngắn hành vi cần đạt, phạm vi sửa và cách kiểm chứng. Nếu nhiệm vụ chỉ là học, phân tích hoặc review thì giữ đúng phạm vi đó.
+
+## Trước khi sửa
+
+1. Xác nhận đúng repo và nhánh bằng `git rev-parse --show-toplevel` và `git status -sb`. Giữ nguyên thay đổi sẵn có của người dùng. Với công việc mới, dùng nhánh ngắn theo [ADR-011](docs/adr-011-github-flow.md). Nếu đã ở nhánh phù hợp, tiếp tục tại đó.
+2. Tra [README](README.md) để tìm [SRS](docs/05-srs.md), spec tính năng, ADR và [ca nghiệm thu](docs/04-kiem-thu-nghiem-thu.md) liên quan. Nêu mã FR, BR hoặc AT khi áp dụng. Phân biệt yêu cầu đã duyệt với ví dụ, bản nháp và bài lab.
+3. Nếu thay đổi HTTP hoặc WebSocket, đối chiếu [OpenAPI](docs/15-tickets.openapi.yaml). Nếu tài liệu mâu thuẫn về hành vi, nêu hai nguồn và tác động. Làm rõ quyết định nghiệp vụ còn thiếu trước khi triển khai phần phụ thuộc. Tiếp tục phần độc lập.
+
+## Khi triển khai
+
+- Giới hạn diff theo yêu cầu. Khi cần thay đổi quy tắc đã duyệt, trình bày tác động và cập nhật spec, contract, ca nghiệm thu liên quan theo quyết định của chủ dự án. Không tự thay đổi tiêu chí để khớp với code.
+- Backend theo [ranh giới module](docs/adr-002-module-boundaries.md) và [bốn tầng](docs/adr-003-to-chuc-ma-nguon.md). Module khác gọi hợp đồng công khai. Domain độc lập với NestJS và TypeORM. Mọi ghi thuộc cùng ca sử dụng nguyên tử phải cùng giao dịch theo [ADR-004](docs/adr-004-transaction-concurrency-idempotency.md) và [ADR-007](docs/adr-007-typeorm.md).
+- Với ticket cá nhân, lấy danh tính từ phiên và kiểm tra chủ trước trạng thái theo [ADR-006](docs/adr-006-authentication-authorization.md). Với frontend, dùng hợp đồng công khai theo [ADR-008](docs/adr-008-frontend.md). Không import mã nội bộ của API vào web.
+- Dùng [npm Workspaces](docs/adr-010-npm-workspaces.md). Với dependency mới ngoài phạm vi đã duyệt, giải thích lý do và đề nghị chủ dự án quyết định trước khi thêm. Giữ một lockfile gốc. Không ghi secret, token thật hoặc tệp .env vào Git.
+- Khi sửa lỗi, thêm ca tái hiện nếu có thể, kiểm tra trước và sau sửa. Chọn unit test cho quy tắc, integration test cho giao dịch và quyền, E2E cho hành trình người dùng. Giữ kiểm tra kỳ vọng nghiệp vụ khi xử lý test thất bại.
+
+## Kiểm chứng từ gốc repo
+
+Chọn lệnh theo phạm vi và kiểm tra cấu hình thực tế trước khi chạy.
+
+| Thay đổi | Kiểm tra có sẵn |
+| --- | --- |
+| Hợp đồng API | `python docs/15-check-contract.py` với PyYAML và jsonschema |
+| Mô hình lựa chọn giỏ | `node --test docs/19-cart-state.test.mts` |
+| Ví dụ npm Workspaces | `python docs/22-workspace-lab.py` với Node và npm |
+| Tài liệu và hướng dẫn | Kiểm tra liên kết, ví dụ lệnh, trạng thái quyết định và diff |
+
+Đây là kiểm tra tài liệu và mô hình mẫu. Chỉ chạy lệnh ứng dụng khi manifest và script tương ứng tồn tại. Không suy ra backend, database hoặc CI đã chạy từ kết quả lab.
+
+## Code Review Rules
+
+- Đọc `git diff` và `git diff --cached` cho thay đổi chưa commit. Dùng `git diff main...HEAD` cho các commit của nhánh. Kiểm tra tệp mới qua `git status -sb`.
+- Ưu tiên phát hiện sai nghiệp vụ, lộ dữ liệu, ghi lặp, thiếu rollback và thiếu test. Mỗi phát hiện cần vị trí, tình huống tái hiện và ảnh hưởng. Phân biệt lỗi đã xác minh với giả thuyết.
+- Khi commit, stage đúng phạm vi và dùng Conventional Commits. Để chủ dự án review trước khi merge. Chỉ push, mở PR, merge hoặc triển khai khi có chỉ định tương ứng.
+- Báo cáo thay đổi, căn cứ, lệnh và kết quả thực tế, phần chưa kiểm tra cùng giả định còn lại. Không ghi PASS cho lệnh chưa chạy.

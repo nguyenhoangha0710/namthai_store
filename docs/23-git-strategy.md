@@ -101,4 +101,6 @@ Dấu ! trước dấu hai chấm hoặc footer BREAKING CHANGE báo cho ngườ
 
 **Kết quả review** · 1B commit thông thường lấy bản đã stage. 2B dùng fix cho lỗi giải phóng tồn lặp. 3C tìm nguyên nhân và kiểm tra lại trước khi merge. 4A GitHub Flow giữ thay đổi của AI trên nhánh để chủ dự án review.
 
+Tiếp theo · [Bài 24 · AI-Assisted Development và AGENTS.md](24-ai-assisted-development.md).
+
 Nguồn tham khảo · [Git init](https://git-scm.com/docs/git-init) · [Git diff](https://git-scm.com/docs/git-diff) · [GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow) · [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).

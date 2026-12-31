@@ -30,6 +30,7 @@ Website bán đồ thể thao với quy trình đặt mua và kho mô phỏng. T
 | [21 · Project Setup và Repository Architecture](docs/21-repository-architecture.md) | Monorepo và Polyrepo, ví dụ thay đổi bộ lọc và cấu trúc dự kiến khi làm API trước |
 | [22 · Package Manager và Workspace](docs/22-package-manager-workspace.md) | So sánh npm, pnpm, Yarn và [chạy lab npm Workspaces ngoại tuyến](docs/22-workspace-lab.py) |
 | [23 · Git Strategy, GitHub Flow và Conventional Commits](docs/23-git-strategy.md) | Xem lịch sử thật, phân biệt staging, commit, nhánh và PR |
+| [24 · AI-Assisted Development và AGENTS.md](docs/24-ai-assisted-development.md) | Thử review luồng hủy phiếu theo spec và [hướng dẫn cho AI](AGENTS.md) |
 | [ADR-011 · Git Strategy và Commit Convention](docs/adr-011-github-flow.md) | Đã chốt GitHub Flow, Conventional Commits và review trước khi merge vào main |
 | [ADR-010 · Package manager và workspace](docs/adr-010-npm-workspaces.md) | Đã chốt npm Workspaces, phụ thuộc theo ứng dụng và một lockfile gốc |
 | [ADR-009 · Phạm vi Git repository](docs/adr-009-repository.md) | Đã chốt Monorepo cho tài liệu, API và web. API trước, giao diện sau |
@@ -98,6 +99,8 @@ Số thứ tự dưới đây dùng để dễ đọc. Tra mã QD trong [sổ qu
 Các ca bổ sung AT-25 đến AT-78 được nối với từng yêu cầu trong SRS, mục 3 và 4.
 
 ## Trước khi giao AI triển khai
+
+Xem [AGENTS.md](AGENTS.md) cùng [ADR-011](docs/adr-011-github-flow.md). Đối chiếu spec, ca nghiệm thu và diff trên nhánh riêng trước khi tích hợp vào main.
 
 Lấy SRS 1.1 làm căn cứ cho thiết kế và đặc tả từng tính năng. [ADR-001](docs/adr-001-kien-truc.md) đã chốt Modular Monolith và tính doanh số từ phiếu hoàn tất khi xem báo cáo. [ADR-002](docs/adr-002-module-boundaries.md) chốt ranh giới và hướng phụ thuộc giữa sáu module. [ADR-003](docs/adr-003-to-chuc-ma-nguon.md) chốt cách tổ chức mã theo module, trách nhiệm bốn tầng và quy tắc phụ thuộc. [ADR-004](docs/adr-004-transaction-concurrency-idempotency.md) chốt phạm vi giao dịch, ghi có điều kiện và cách trả lại phiếu khi gửi lặp. Khi thay đổi quy tắc, cập nhật đồng thời quyết định, yêu cầu, luồng xử lý và ca nghiệm thu liên quan.
 
