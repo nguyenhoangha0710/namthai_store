@@ -1,6 +1,8 @@
 # Bài 24 · AI-Assisted Development và AGENTS.md
 
-**Bản thực hành để review** · [AGENTS.md ở gốc dự án](../AGENTS.md) · [ADR-011](adr-011-github-flow.md) · [Bộ nghiệm thu](04-kiem-thu-nghiem-thu.md)
+**Đã duyệt AGENTS.md** · [AGENTS.md ở gốc dự án](../AGENTS.md) · [ADR-011](adr-011-github-flow.md) · [Bộ nghiệm thu](04-kiem-thu-nghiem-thu.md)
+
+**Kết quả review** · 1B đề xuất thay đổi nghiệp vụ trước khi thực hiện. 2C trình bày nhu cầu, phương án thay thế và tác động của dependency ngoài phạm vi. 3B khôi phục kỳ vọng theo hợp đồng và sửa implementation. 4B AI tự triển khai và commit trên nhánh riêng, chủ dự án review trước khi merge.
 
 ## 1. Giao việc cho AI như thế nào?
 

@@ -2,6 +2,10 @@
 
 Áp dụng cho toàn repo. Trao đổi bằng tiếng Việt. Đây là dự án học theo đặc tả. Trước khi viết code, giải thích ngắn hành vi cần đạt, phạm vi sửa và cách kiểm chứng. Nếu nhiệm vụ chỉ là học, phân tích hoặc review thì giữ đúng phạm vi đó.
 
+## Quyền tự chủ đã duyệt
+
+Với nhiệm vụ triển khai trong phạm vi đã giao, AI tự phân tích, giải thích kế hoạch, sửa tệp, chạy kiểm tra và commit trên nhánh riêng. Không cần hỏi lại cho từng tệp. Chủ dự án review diff và kết quả kiểm tra trước khi quyết định merge vào main. Chỉ merge nhánh được duyệt khi chủ dự án yêu cầu. Quyền merge một nhánh không mở rộng sang nhánh kế tiếp.
+
 ## Trước khi sửa
 
 1. Xác nhận đúng repo và nhánh bằng `git rev-parse --show-toplevel` và `git status -sb`. Giữ nguyên thay đổi sẵn có của người dùng. Với công việc mới, dùng nhánh ngắn theo [ADR-011](docs/adr-011-github-flow.md). Nếu đã ở nhánh phù hợp, tiếp tục tại đó.
@@ -14,7 +18,7 @@
 - Backend theo [ranh giới module](docs/adr-002-module-boundaries.md) và [bốn tầng](docs/adr-003-to-chuc-ma-nguon.md). Module khác gọi hợp đồng công khai. Domain độc lập với NestJS và TypeORM. Mọi ghi thuộc cùng ca sử dụng nguyên tử phải cùng giao dịch theo [ADR-004](docs/adr-004-transaction-concurrency-idempotency.md) và [ADR-007](docs/adr-007-typeorm.md).
 - Với ticket cá nhân, lấy danh tính từ phiên và kiểm tra chủ trước trạng thái theo [ADR-006](docs/adr-006-authentication-authorization.md). Với frontend, dùng hợp đồng công khai theo [ADR-008](docs/adr-008-frontend.md). Không import mã nội bộ của API vào web.
 - Dùng [npm Workspaces](docs/adr-010-npm-workspaces.md). Với dependency mới ngoài phạm vi đã duyệt, giải thích lý do và đề nghị chủ dự án quyết định trước khi thêm. Giữ một lockfile gốc. Không ghi secret, token thật hoặc tệp .env vào Git.
-- Khi sửa lỗi, thêm ca tái hiện nếu có thể, kiểm tra trước và sau sửa. Chọn unit test cho quy tắc, integration test cho giao dịch và quyền, E2E cho hành trình người dùng. Giữ kiểm tra kỳ vọng nghiệp vụ khi xử lý test thất bại.
+- Khi sửa lỗi, thêm ca tái hiện nếu có thể, kiểm tra trước và sau sửa. Nếu kỳ vọng của test trái spec đã duyệt, khôi phục kỳ vọng theo spec và sửa implementation tương ứng. Chọn unit test cho quy tắc, integration test cho giao dịch và quyền, E2E cho hành trình người dùng. Giữ kiểm tra kỳ vọng nghiệp vụ khi xử lý test thất bại.
 
 ## Kiểm chứng từ gốc repo
 
