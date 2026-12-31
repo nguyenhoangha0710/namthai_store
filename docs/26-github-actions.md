@@ -29,22 +29,41 @@ Kiểm tra tên, email tác giả trong lịch sử, quyền sử dụng ảnh v
 
 ## 2. Tạo repository trống
 
-1. Đăng nhập đúng tài khoản trên [GitHub New repository](https://github.com/new). Kiểm tra **Owner**. Ví dụ trong bài dùng `nguyenhoangha0710` và tên `nt-store`. Nếu chọn chủ hoặc tên khác, lấy URL HTTPS thực tế từ GitHub.
+1. Đăng nhập đúng tài khoản trên [GitHub New repository](https://github.com/new). Kiểm tra **Owner** rồi chọn tên còn trống, ví dụ `nt-store-learning`. Lấy đúng URL HTTPS từ trang repo vừa tạo. Không suy ra URL theo tên thư mục trên máy. Tên `nt-store` ở tài khoản đã thử trong bài trỏ tới một website Astro khác.
 2. Đề xuất **Private** vì có tài liệu dự án và hình ảnh. Để trống template, README, .gitignore và license. Dự án đã có lịch sử cục bộ. Tạo thêm commit trên máy chủ có thể gây xung đột ngay lần đẩy đầu.
 3. Bấm **Create repository**. Trong Quick setup, chọn HTTPS và sao chép URL. Tham khảo [hướng dẫn nhập mã nguồn đang có của GitHub](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github).
 
 ## 3. Kết nối một lần, sau đó đẩy hai nhánh
 
-Chỉ khi chưa có remote tên origin và đã tạo đúng repo ở trên, chạy lần lượt.
+Đầu tiên, kiểm tra trực tiếp URL vừa sao chép. Các lệnh này chỉ đọc GitHub.
 
 ```powershell
-git remote add origin https://github.com/nguyenhoangha0710/nt-store.git
+$repoUrl = (Read-Host 'Dan URL HTTPS cua repo moi tu GitHub').Trim()
+if ($repoUrl -notmatch '^https://github\.com/[a-zA-Z0-9-]+/[a-zA-Z0-9._-]+/?$') {
+    throw 'Can URL HTTPS GitHub cua repo, khong kem token'
+}
+$refs = @(git ls-remote --refs $repoUrl)
+if ($LASTEXITCODE -ne 0) { throw 'Khong doc duoc repo. Kiem tra URL va quyen truy cap' }
+if ($refs.Count -gt 0) { throw 'Repo da co du lieu. Dung lai de kiem tra' }
 git remote -v
+```
+
+Nếu có lỗi, **dừng tại đây**. Chỉ tiếp tục khi truy vấn thành công và không có ref nào. Nếu Git Credential Manager mở trình duyệt, đăng nhập trực tiếp ở đó.
+
+Trong cùng cửa sổ PowerShell, chọn đúng một cách cấu hình theo kết quả `git remote -v`.
+
+- Chưa có origin thì chạy `git remote add origin $repoUrl`.
+- origin đã trỏ đúng repo trống thì giữ nguyên.
+- origin đang trỏ nhầm website cũ thì chạy `git remote rename origin legacy` để giữ lịch sử theo dõi của repo cũ, rồi `git remote add origin $repoUrl`. Nếu tên legacy đã có, chọn tên khác còn trống. Đổi tên remote chỉ tác động tới cấu hình Git trên máy.
+
+Đối chiếu cả địa chỉ fetch và push của origin với URL vừa kiểm tra bằng `git remote -v`. Sau khi xác nhận, chạy từng lệnh, dừng nếu có lỗi.
+
+```powershell
 git push -u origin main
 git push -u origin ci/github-actions
 ```
 
-`origin` là tên cục bộ của địa chỉ máy chủ. `-u` đặt nhánh theo dõi cho các lần push tiếp theo. Nếu Git Credential Manager mở trình duyệt, đăng nhập trực tiếp ở đó. Nếu origin đã tồn tại, đối chiếu URL trước, bỏ qua dòng add khi đã đúng. Nếu push bị từ chối do repo có lịch sử khác, dùng `git fetch origin` và `git log --oneline --graph --all` để kiểm tra. Tránh force push.
+`-u` đặt nhánh theo dõi cho các lần push tiếp theo. Nếu gặp `fetch first`, kiểm tra `git fetch origin main`, `git log --oneline --graph --all` và `git merge-base main origin/main`. Nếu hai bên là hai dự án riêng, giữ chúng tách biệt. Không force push, pull hoặc ghép lịch sử của hai dự án. Đặc biệt, git pull khi đang trên ci/github-actions có thể đưa thay đổi vào nhánh công việc thay vì main.
 
 **Điểm dễ nhầm** · Lần push main đầu tiên chỉ đưa tài liệu đã duyệt lên mạng. Main lúc này chưa có workflow. Push nhánh CI khi chưa có PR cũng chưa kích hoạt quy tắc push chỉ dành cho main. Tạo PR ở bước 4 để chạy lần đầu.
 
