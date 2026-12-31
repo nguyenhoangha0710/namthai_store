@@ -129,4 +129,6 @@ Python tạo thư mục tạm, ghi hai package mẫu, gọi npm ngoại tuyến 
 
 **Kết quả review** · 1B pg thuộc dependencies của API. 2C cập nhật và commit manifest cùng lockfile khi thay đổi phụ thuộc. 3B chọn đúng @nt/api. 4A npm Workspaces đã đáp ứng hai ứng dụng dự kiến.
 
+Tiếp theo · [Bài 23 · Git Strategy, GitHub Flow và Conventional Commits](23-git-strategy.md).
+
 Đọc thêm [package-lock.json](https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json/), [npm ci](https://docs.npmjs.com/cli/v11/commands/npm-ci/) và [npx](https://docs.npmjs.com/cli/v11/commands/npx/).
