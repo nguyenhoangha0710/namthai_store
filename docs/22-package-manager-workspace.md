@@ -1,6 +1,6 @@
 # Bài 22 · Package Manager và Workspace
 
-**Đang review** · [ADR-009](adr-009-repository.md) chốt Monorepo. Bài này đề xuất npm Workspaces cho NT Store. Chưa chốt công cụ và chưa tạo ứng dụng. [Bài thực hành ngoại tuyến](22-workspace-lab.py).
+**Đã duyệt theo [ADR-010](adr-010-npm-workspaces.md)** · npm Workspaces cho [Monorepo](adr-009-repository.md). Các tệp cấu hình dưới đây là ví dụ cho bước dựng ứng dụng. [Bài thực hành ngoại tuyến](22-workspace-lab.py).
 
 ## 1. Từ một repo đến nhiều package
 
@@ -118,7 +118,7 @@ Python tạo thư mục tạm, ghi hai package mẫu, gọi npm ngoại tuyến 
 | [pnpm](https://pnpm.io/workspaces) | pnpm-workspace.yaml | pnpm-lock.yaml | Hữu ích nếu muốn quy định rõ phụ thuộc nội bộ qua workspace: và dùng bộ lưu trữ chia sẻ |
 | [Yarn](https://yarnpkg.com/features/workspaces) | workspaces trong package.json gốc | yarn.lock | Có cơ chế quản lý quy tắc giữa nhiều workspace, phù hợp khi nhóm đã dùng hệ công cụ Yarn |
 
-**Đề xuất** · Chọn npm Workspaces vì hiện bắt đầu với một API, thêm một web sau và đã kiểm chứng được cách chạy từng app. Dùng một package manager và một lockfile gốc cho workspace. Chưa cần thêm công cụ điều phối build. Chọn phiên bản Node và npm cho dự án trong bước setup.
+**Quyết định 4A** · Chọn npm Workspaces vì hiện bắt đầu với một API, thêm một web sau và đã kiểm chứng được cách chạy từng app. Dùng một package manager và một lockfile gốc cho workspace. Chưa cần thêm công cụ điều phối build. Chọn phiên bản Node và npm cho dự án trong bước setup.
 
 ## 7. Review
 
@@ -126,5 +126,7 @@ Python tạo thư mục tạm, ghi hai package mẫu, gọi npm ngoại tuyến 
 2. Một PR sửa package.json khiến lockfile thiếu thư viện cần thiết. CI nên làm gì?
 3. Script test gốc, test riêng API và test mọi workspace khác nhau thế nào?
 4. Chọn npm, pnpm hay Yarn cho dự án? Nêu một lợi ích thực tế của lựa chọn này.
+
+**Kết quả review** · 1B pg thuộc dependencies của API. 2C cập nhật và commit manifest cùng lockfile khi thay đổi phụ thuộc. 3B chọn đúng @nt/api. 4A npm Workspaces đã đáp ứng hai ứng dụng dự kiến.
 
 Đọc thêm [package-lock.json](https://docs.npmjs.com/cli/v11/configuring-npm/package-lock-json/), [npm ci](https://docs.npmjs.com/cli/v11/commands/npm-ci/) và [npx](https://docs.npmjs.com/cli/v11/commands/npx/).

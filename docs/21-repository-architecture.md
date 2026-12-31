@@ -1,6 +1,6 @@
 # Bài 21 · Project Setup và Repository Architecture
 
-**Đã chốt Monorepo** · Xem [ADR-009](adr-009-repository.md). Bài này chọn phạm vi của Git. Việc chọn package manager, cấu hình workspace và khởi tạo ứng dụng thuộc bước kế tiếp.
+**Đã chốt Monorepo** · Xem [ADR-009](adr-009-repository.md). Bài này chọn phạm vi của Git. Đã chọn [npm Workspaces](adr-010-npm-workspaces.md) để quản lý các ứng dụng khi triển khai.
 
 ## 1. Một lần thay đổi đi qua những đâu?
 
@@ -24,7 +24,7 @@ Ví dụ triển khai tương thích cho cả hai cách tổ chức. Thêm tham 
 | Quyết định | Câu hỏi | NT Store |
 | --- | --- | --- |
 | Git repository | Những tệp nào có chung lịch sử thay đổi? | Một repo cho tài liệu, API và web |
-| Workspace | Quản lý dependency và chạy lệnh cho nhiều package thế nào? | Chọn công cụ ở bài sau. Mỗi app có thể có package.json riêng |
+| Workspace | Quản lý dependency và chạy lệnh cho nhiều package thế nào? | npm Workspaces. Mỗi app có package.json riêng |
 | Kiến trúc ứng dụng | Mã nguồn phụ thuộc vào nhau ra sao? | [Backend Modular Monolith](adr-001-kien-truc.md) gồm sáu module. [Web theo tính năng](adr-008-frontend.md) |
 | Phát hành | Thành phần nào được build và triển khai khi nào? | Web và API có thể build riêng. PostgreSQL là dịch vụ dữ liệu |
 
@@ -32,7 +32,7 @@ Hai ứng dụng TypeScript có thể dùng hai bộ thư viện khác nhau dù 
 
 ## 3. Cây thư mục dự kiến
 
-Hiện dự án có README.md và docs/. Sơ đồ là đích đến theo từng giai đoạn. Chỉ tạo thư mục khi có nội dung.
+Đã khởi tạo Git tại thư mục NT Store. Sơ đồ là đích đến theo từng giai đoạn. Chỉ tạo thư mục khi có nội dung.
 
 ```text
 nt-store/                           một Git repo
