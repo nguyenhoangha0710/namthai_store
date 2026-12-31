@@ -1,6 +1,6 @@
 # Bài 23 · Git Strategy, GitHub Flow và Conventional Commits
 
-**Thực hành tại NT Store** · Đã khởi tạo Git cục bộ trên main theo [ADR-009](adr-009-repository.md). Hai mốc có thể xem lại là `2e059aa` (tài liệu và lab ban đầu) và `e2262a6` (chốt [ADR-010](adr-010-npm-workspaces.md)). Chiến lược GitHub Flow dưới đây là đề xuất cho nhóm. Chưa có remote, Pull Request hay pipeline từ xa.
+**Thực hành tại NT Store** · Đã khởi tạo Git cục bộ trên main theo [ADR-009](adr-009-repository.md). Hai mốc có thể xem lại là `2e059aa` (tài liệu và lab ban đầu) và `e2262a6` (chốt [ADR-010](adr-010-npm-workspaces.md)). Đã chọn GitHub Flow và Conventional Commits theo [ADR-011](adr-011-github-flow.md). Chưa có remote, Pull Request hay pipeline từ xa.
 
 ## 1. Git đang theo dõi gì?
 
@@ -44,11 +44,11 @@ Git Strategy là thỏa thuận về lúc nào tạo nhánh, khi nào tích hợ
 | Git Flow | main và develop tồn tại dài hạn, thêm nhánh feature, release, hotfix khi cần | Có nhiều đợt phát hành cần giai đoạn ổn định và bảo trì riêng |
 | Trunk-based Development | Tích hợp thường xuyên vào một nhánh chính, trực tiếp hoặc qua nhánh rất ngắn | Nhóm chia nhỏ công việc tốt và có kiểm tra tự động nhanh |
 
-Các cách làm có thể giao nhau. Một nhóm dùng GitHub Flow với PR nhỏ, tích hợp hằng ngày cũng có thể làm việc theo tinh thần trunk-based. Đề xuất NT Store dùng GitHub Flow với main và nhánh ngắn. Một người vẫn có thể tự review diff và kết quả test. Chưa cần nhánh develop. Staging và production là các môi trường triển khai.
+Các cách làm có thể giao nhau. Một nhóm dùng GitHub Flow với PR nhỏ, tích hợp hằng ngày cũng có thể làm việc theo tinh thần trunk-based. NT Store dùng GitHub Flow với main và nhánh ngắn. Một người vẫn có thể tự review diff và kết quả test. Chưa cần nhánh develop. Staging và production là các môi trường triển khai.
 
 ## 4. Áp dụng vào NT Store
 
-**Lần này** · Tạo mốc gốc trên main. Tạo nhánh docs/project-setup và ghi riêng quyết định npm, sau đó thêm bài Git. Kiểm tra diff, liên kết và lab rồi đưa main tiến tới commit cuối bằng fast-forward. Git chỉ có thể fast-forward nếu main là tổ tiên của đầu nhánh. Gộp cục bộ không tạo PR, kiểm tra thủ công không phải một lần chạy CI.
+**Lần khởi tạo trước ADR-011** · Tạo mốc gốc trên main. Tạo nhánh docs/project-setup và ghi riêng quyết định npm, sau đó thêm bài Git. Kiểm tra diff, liên kết và lab rồi đưa main tiến tới commit cuối bằng fast-forward. Git chỉ có thể fast-forward nếu main là tổ tiên của đầu nhánh. Gộp cục bộ không tạo PR, kiểm tra thủ công không phải một lần chạy CI.
 
 **Khi có GitHub** · Ví dụ với nhánh `feat/identity-register` sau khi duyệt spec đăng ký.
 
@@ -58,7 +58,7 @@ Các cách làm có thể giao nhau. Một nhóm dùng GitHub Flow với PR nh�
 4. Sau khi có remote và được phép chia sẻ, push nhánh rồi mở PR vào main. Mô tả mục tiêu, mã yêu cầu, thay đổi contract, test đã chạy, phần chưa kiểm tra và cách hoàn tác nếu cần.
 5. Xử lý góp ý, chạy lại kiểm tra, chỉ merge khi đạt điều kiện review. Xóa nhánh đã tích hợp và cập nhật main cục bộ. Đưa code vào main và đưa lên production là hai thao tác có thể cấu hình độc lập.
 
-**Quy ước đề xuất** · `feat/identity-register`, `fix/orders-duplicate-reservation`, `docs/project-setup`. Prefix của nhánh là quy ước của dự án. GitHub Flow và Conventional Commits không bắt buộc các tên nhánh này.
+**Ví dụ tên nhánh** · `feat/identity-register`, `fix/orders-duplicate-reservation`, `docs/project-setup`. Prefix của nhánh là quy ước của dự án. GitHub Flow và Conventional Commits không bắt buộc các tên nhánh này.
 
 ## 5. Cách viết Conventional Commits
 
@@ -98,5 +98,7 @@ Dấu ! trước dấu hai chấm hoặc footer BREAKING CHANGE báo cho ngườ
 2. Chỉ sửa tài liệu để ghi nhận npm Workspaces. Chọn type nào? Nếu sau đó sửa lỗi giữ tồn hai lần thì chọn type nào?
 3. Một nhánh đã push, PR chưa merge. main có tự nhận thay đổi không? Một lần merge có bảo đảm ứng dụng đã chạy trên production không?
 4. Ông muốn chọn GitHub Flow với main và nhánh ngắn hay cần thêm develop? Nêu một nhu cầu thực tế làm căn cứ.
+
+**Kết quả review** · 1B commit thông thường lấy bản đã stage. 2B dùng fix cho lỗi giải phóng tồn lặp. 3C tìm nguyên nhân và kiểm tra lại trước khi merge. 4A GitHub Flow giữ thay đổi của AI trên nhánh để chủ dự án review.
 
 Nguồn tham khảo · [Git init](https://git-scm.com/docs/git-init) · [Git diff](https://git-scm.com/docs/git-diff) · [GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow) · [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).

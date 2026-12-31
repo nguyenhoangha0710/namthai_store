@@ -30,6 +30,7 @@ Website bán đồ thể thao với quy trình đặt mua và kho mô phỏng. T
 | [21 · Project Setup và Repository Architecture](docs/21-repository-architecture.md) | Monorepo và Polyrepo, ví dụ thay đổi bộ lọc và cấu trúc dự kiến khi làm API trước |
 | [22 · Package Manager và Workspace](docs/22-package-manager-workspace.md) | So sánh npm, pnpm, Yarn và [chạy lab npm Workspaces ngoại tuyến](docs/22-workspace-lab.py) |
 | [23 · Git Strategy, GitHub Flow và Conventional Commits](docs/23-git-strategy.md) | Xem lịch sử thật, phân biệt staging, commit, nhánh và PR |
+| [ADR-011 · Git Strategy và Commit Convention](docs/adr-011-github-flow.md) | Đã chốt GitHub Flow, Conventional Commits và review trước khi merge vào main |
 | [ADR-010 · Package manager và workspace](docs/adr-010-npm-workspaces.md) | Đã chốt npm Workspaces, phụ thuộc theo ứng dụng và một lockfile gốc |
 | [ADR-009 · Phạm vi Git repository](docs/adr-009-repository.md) | Đã chốt Monorepo cho tài liệu, API và web. API trước, giao diện sau |
 | [ADR-008 · Frontend Architecture và State Management](docs/adr-008-frontend.md) | Tổ chức theo tính năng, React Router, Hooks, Context và TanStack Query |
