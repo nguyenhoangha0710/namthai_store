@@ -284,6 +284,8 @@ paths:
               schema:
                 type: string
               example: __Host-nt_refresh=NEW_EXAMPLE; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=604200
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/RefreshRequired'
         '403':
@@ -352,6 +354,8 @@ paths:
               schema:
                 type: string
               example: __Host-nt_refresh=; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=0
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/RefreshRequired'
         '403':
@@ -3226,8 +3230,8 @@ x-browser-policy:
     - PATCH
     - DELETE
   origin: >-
-    So khớp chính xác scheme, host và port với origin đã cấu hình. Khi Origin thiếu mới xét origin của Referer.
-    Từ chối null, sai nguồn hoặc không xác minh được. Không cấp CORS cho nguồn khác.
+    So khớp chính xác scheme, host và port với origin đã cấu hình. Từ chối khi thiếu Origin,
+    null hoặc sai nguồn. Không xét Referer. Không cấp CORS cho nguồn khác.
   header: 'X-NT-Request: 1'
   failure: 403 CSRF_REJECTED trước khi xử lý nghiệp vụ. Ngoại lệ này cụ thể hơn lỗi thiếu các header nghiệp
     vụ.

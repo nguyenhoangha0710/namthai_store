@@ -1,13 +1,21 @@
-import type { NewCustomer } from '../../domain/account';
+import type { Account, NewAccount } from '../../domain/account';
 
+export type AccountWithPassword = Account & { readonly passwordHash: string };
+
+/** Every method throws ServiceUnavailableError when storage fails. */
 export interface AccountRepository {
+  /** Stores the account and returns its id once committed. Throws EmailInUseError. */
+  add(account: NewAccount): Promise<number>;
+
+  findByEmailKey(emailKey: string): Promise<AccountWithPassword | null>;
+
+  hasAdmin(): Promise<boolean>;
+
   /**
-   * Stores the account and returns its id once committed.
-   * Throws EmailInUseError or AccountStorageUnavailableError.
+   * Stores the admin unless one exists, even when two commands run at once.
+   * Returns false when an admin already exists. Throws EmailInUseError.
    */
-  add(customer: NewCustomer): Promise<number>;
+  addFirstAdmin(admin: NewAccount): Promise<boolean>;
 }
 
 export class EmailInUseError extends Error {}
-
-export class AccountStorageUnavailableError extends Error {}
