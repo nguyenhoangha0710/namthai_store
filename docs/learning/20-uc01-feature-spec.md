@@ -1,7 +1,9 @@
 # Bài 20 · Từ SRS đến đặc tả tính năng UC-01
 
+[Spec khi code CAT-04](../../specs/catalog/CAT-04-search-product.md)
+
 **Bản nháp để review** · Tìm sản phẩm và chọn đúng SKU. Chưa duyệt wireframe, chưa triển khai.  
-[Câu chuyện người dùng](../../../docs/requirements/02-ca-su-dung.md) · [SRS](../../../docs/requirements/05-srs.md) · [ADR-008](../../../docs/adr/adr-008-frontend.md) · [Hợp đồng API](../../../docs/api/15-tickets.openapi.yaml) · [Ca nghiệm thu](../../../docs/requirements/04-kiem-thu-nghiem-thu.md)
+[Câu chuyện người dùng](../requirements/02-ca-su-dung.md) · [SRS](../requirements/05-srs.md) · [ADR-008](../adr/adr-008-frontend.md) · [Hợp đồng API](../api/15-tickets.openapi.yaml) · [Ca nghiệm thu](../requirements/04-kiem-thu-nghiem-thu.md)
 
 ## 1. Cách viết một Feature Spec
 
@@ -65,7 +67,7 @@ Hết hàng · Chọn size khác
 
 Ở 1280 px, đề xuất đặt bộ lọc bên trái danh sách, ảnh bên trái thông tin khi xem chi tiết. Trên cả hai độ rộng, hiển thị trạng thái bằng chữ, có dấu focus rõ, không cuộn ngang toàn trang. Với K, bỏ hẳn hàng chọn size. Khi quay lại danh sách, giữ URL tìm kiếm trước đó.
 
-**Đã chốt ở [bài 27](../../00-common/design-requirements.md)** · Mẫu nhiều size chờ khách chọn, chưa cho thêm giỏ hay Mua ngay trước khi chọn. Size hết hàng vẫn xem được giá, chặn cả hai thao tác mua.
+**Đã chốt ở [bài 27](../architecture/design-requirements.md)** · Mẫu nhiều size chờ khách chọn, chưa cho thêm giỏ hay Mua ngay trước khi chọn. Size hết hàng vẫn xem được giá, chặn cả hai thao tác mua.
 
 **Đề xuất cần duyệt** · Hiển thị khoảng giá của SKU công khai trước khi chọn. Nếu đổi màu khiến size cũ không tồn tại, bỏ chọn size và yêu cầu chọn lại. Không hiển thị giá của tổ hợp cũ như giá của tổ hợp mới.
 

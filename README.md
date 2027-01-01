@@ -2,7 +2,7 @@
 
 Website bán đồ thể thao với một kho và quy trình mua hàng mô phỏng. Hiện có khung NestJS, `GET /health` và quy tắc thời hạn phiên. API đăng nhập, PostgreSQL và giao diện chưa được tích hợp.
 
-**[Mục lục tài liệu](docs/README.md)** · [SRS 1.1](docs/requirements/05-srs.md) · [Đặc tả Identity](specs/01-identity/module-spec.md) · [OpenAPI](docs/api/15-tickets.openapi.yaml) · [Quy ước cho AI](AGENTS.md)
+**[Mục lục tài liệu](docs/README.md)** · [SRS 1.1](docs/requirements/05-srs.md) · [Đặc tả Identity](specs/identity/MODULE.md) · [OpenAPI](docs/api/15-tickets.openapi.yaml) · [Quy ước cho AI](AGENTS.md)
 
 ## Chạy API cục bộ
 
@@ -18,11 +18,13 @@ Mở [GET /health](http://127.0.0.1:3000/health), mong đợi `{"status":"ok"}`.
 
 ## Khi làm một tính năng
 
+Đọc [SPEC chung](specs/SPEC.md) → [Identity](specs/identity/MODULE.md) → đúng tính năng, chẳng hạn [IDN-05 · Hiệu lực phiên](specs/identity/IDN-05-session.md) hoặc [IDN-01 · Đăng ký](specs/identity/IDN-01-register.md). Mở tài liệu chi tiết theo mã tham chiếu khi cần.
+
 | Cần tìm | Mở ở đây |
 | --- | --- |
 | Shop hoạt động thế nào? | [Tóm tắt và truy vết nghiệp vụ](docs/requirements/README.md) · [Ca nghiệm thu](docs/requirements/04-kiem-thu-nghiem-thu.md) |
 | Module nào xử lý? | [Ranh giới module](docs/adr/adr-002-module-boundaries.md) · [Cách tổ chức code](docs/adr/adr-003-to-chuc-ma-nguon.md) |
-| Hành vi nào đang được thiết kế? | [Yêu cầu thiết kế](specs/00-common/design-requirements.md) · [Identity](specs/01-identity/module-spec.md) · [Catalog UC-01](specs/02-catalog/features/20-uc01-feature-spec.md) |
+| Hành vi nào đang được thiết kế? | [Yêu cầu thiết kế](docs/architecture/design-requirements.md) · [Identity](specs/identity/MODULE.md) · [Catalog UC-01](specs/catalog/CAT-04-search-product.md) |
 | Đọc một ví dụ đã có code | [Quy tắc hết hạn phiên](apps/api/src/modules/identity/domain/session-policy.ts) · [Unit test](apps/api/test/unit/identity-session/session-policy.test.mjs) |
 
 ## Kiểm tra và review

@@ -81,7 +81,7 @@ Các đối tượng kết nối chỉ nằm ở Infrastructure. Application ki�
 ## 4. Đường đi từ học tới triển khai
 
 1. **Từ stack đến đặc tả**. Dùng React + TypeScript, NestJS và PostgreSQL làm ràng buộc khi viết spec. Nếu có thay đổi lớn về SEO, mô hình triển khai hoặc điều kiện giao dịch, đối chiếu lại với tiêu chí ở mục 1.
-2. **[Tính năng đầu UC-01](../../specs/02-catalog/features/20-uc01-feature-spec.md)**. Viết spec cho một mẫu giày hai size và một phụ kiện không size. Chốt wireframe, kiểm tra AT-01, AT-02, AT-25, thử bằng bàn phím và hai độ rộng màn hình. Chạy build và test trong CI.
+2. **[Tính năng đầu UC-01](../learning/20-uc01-feature-spec.md)**. Viết spec cho một mẫu giày hai size và một phụ kiện không size. Chốt wireframe, kiểm tra AT-01, AT-02, AT-25, thử bằng bàn phím và hai độ rộng màn hình. Chạy build và test trong CI.
 3. **Kiểm tra rủi ro dữ liệu trước khi mở rộng**. Dùng PostgreSQL thật, hai kết nối độc lập. Thử tranh đôi cuối 20 lượt (AT-09), cùng mã gửi hai lần (AT-46), rollback khi lỗi giữa các dòng (AT-23), admin xác nhận trong lúc khách hủy (AT-17). Kiểm tra cả kết quả HTTP và số dư. Dùng [bộ nghiệm thu](../requirements/04-kiem-thu-nghiem-thu.md).
 4. **Staging rồi production**. Frontend tĩnh và một API sau một tên miền HTTPS, chuyển tiếp cả HTTP và WebSocket. Database có lưu trữ bền vững. Đặt cấu hình theo môi trường, kiểm tra log, health check, sao lưu và thử phục hồi. Phát hành API và migration tương thích với phiên bản trước để có thể quay lại khi cần. Vẫn là giao dịch mua mô phỏng.
 

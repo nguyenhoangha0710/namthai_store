@@ -44,4 +44,4 @@ Xem xét lại khi có ví dụ cụ thể về state phía client khó chia s�
 
 [Bài TypeScript](../labs/19-cart-state.test.mts) kiểm tra logic lựa chọn, báo giá và retry. Khi triển khai cần thêm kiểm thử điều hướng, cache theo phiên, đồng bộ nhiều màn hình, kết nối lại và bàn phím theo [bộ nghiệm thu](../requirements/04-kiem-thu-nghiem-thu.md). Việc chốt ADR chưa cài thư viện hay triển khai UI.
 
-Bước kế tiếp · [Viết đặc tả UC-01](../../specs/02-catalog/features/20-uc01-feature-spec.md).
+Bước kế tiếp · [Viết đặc tả UC-01](../learning/20-uc01-feature-spec.md).

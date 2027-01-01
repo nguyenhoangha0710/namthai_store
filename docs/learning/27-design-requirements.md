@@ -1,6 +1,6 @@
 # Bài 27 · Viết Design Requirements cho NT Store
 
-**Mục tiêu** · Đọc một yêu cầu trong [SRS 1.1](../requirements/05-srs.md), viết ra trách nhiệm của từng thành phần và chỉ được cách chứng minh thiết kế đúng. Thực hành trên [DR v0.1](../../specs/00-common/design-requirements.md) và [ca nghiệm thu](../requirements/04-kiem-thu-nghiem-thu.md).
+**Mục tiêu** · Đọc một yêu cầu trong [SRS 1.1](../requirements/05-srs.md), viết ra trách nhiệm của từng thành phần và chỉ được cách chứng minh thiết kế đúng. Thực hành trên [DR v0.1](../architecture/design-requirements.md) và [ca nghiệm thu](../requirements/04-kiem-thu-nghiem-thu.md).
 
 ## 1. Tại sao cần thêm DR?
 
@@ -72,7 +72,7 @@ Câu “chọn size dễ dùng” chưa cho biết mở trang lần đầu thấ
 - **DR-CAT-UI-01.02** · Với mẫu nhiều size, chờ khách chọn. Chưa chọn thì chưa cho thêm giỏ hoặc Mua ngay.
 - **DR-CAT-UI-01.03** · Chọn G42 đã hết hàng vẫn thấy giá 550.000 ₫ theo AT-02 và bị chặn mua. Quay lại G41 thấy đúng 500.000 ₫ và tình trạng của G41.
 
-Chưa có quyết định về cách hiển thị giá trước khi chọn. Đưa câu hỏi vào Q-03 thay vì tự chọn giá thấp nhất. Các vị trí nút và bố cục vẫn thuộc [wireframe nháp](../../specs/02-catalog/features/20-uc01-feature-spec.md).
+Chưa có quyết định về cách hiển thị giá trước khi chọn. Đưa câu hỏi vào Q-03 thay vì tự chọn giá thấp nhất. Các vị trí nút và bố cục vẫn thuộc [wireframe nháp](20-uc01-feature-spec.md).
 
 ## 5. Checklist review trước khi giao task
 

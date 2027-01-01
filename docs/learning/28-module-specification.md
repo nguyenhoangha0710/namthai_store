@@ -1,6 +1,6 @@
 # Bài 28 · Viết Module Specification
 
-[Mẫu dùng chung](../../specs/templates/module-spec.template.md) · [Bản thực hành Identity](../../specs/01-identity/module-spec.md) · [Bài 27](27-design-requirements.md)
+[Mẫu dùng chung](../../specs/templates/module.template.md) · [Bản thực hành Identity](28-identity-example.md) · [Bài 27](27-design-requirements.md)
 
 ## 1. Bắt đầu từ một câu hỏi về trách nhiệm
 
@@ -20,8 +20,8 @@ Khách A đăng nhập trên điện thoại và máy tính. A đăng xuất tr�
 | --- | --- |
 | Khách được phép kết thúc những phiên nào? | [SRS · FR-07](../requirements/05-srs.md) |
 | Vì sao phải kiểm tra trạng thái phiên trên server? | [ADR-006](../adr/adr-006-authentication-authorization.md) |
-| Khi thu hồi, thao tác nào phải cùng thành công? | [DR-IDN-LG-02.03](../../specs/00-common/design-requirements.md) |
-| Giữa Identity, Cart và web, bên nào chịu trách nhiệm cho từng kết quả? | [Module Specification](../../specs/01-identity/module-spec.md) |
+| Khi thu hồi, thao tác nào phải cùng thành công? | [DR-IDN-LG-02.03](../architecture/design-requirements.md) |
+| Giữa Identity, Cart và web, bên nào chịu trách nhiệm cho từng kết quả? | [Module Specification](28-identity-example.md) |
 | Người dùng thấy gì khi bấm Đăng xuất và gặp lỗi? | Feature Spec của đăng xuất, cần làm rõ khi thiết kế tính năng |
 | Viết migration nào, sửa file nào, kiểm thử bằng lệnh gì? | Task Specification và kế hoạch triển khai |
 | Làm sao phát hiện xóa nhầm phiên? | [AT-73](../requirements/04-kiem-thu-nghiem-thu.md) với hai phiên độc lập |
@@ -61,4 +61,4 @@ Khi đọc câu này, hãy gạch dưới danh tính phiên, điều kiện đ�
 2. Đăng ký thành công trả 201. Trong hợp đồng hiện tại, web có thể lấy access JWT từ phản hồi đó không? Tra RegisteredCustomer và Login để giải thích.
 3. Viết một tiêu chí Given / When / Then cho hai request cùng đăng ký một email. Kiểm tra cả hai phản hồi lẫn dữ liệu lưu sau cùng.
 
-Đối chiếu với mục 3, 4 và 7 của bản Identity. Bài 29 sẽ chọn đăng ký làm Feature Spec đầu tiên. Giữ các hành vi liên tính năng ở Module Specification, đưa luồng form và từng tình huống lỗi vào Feature Spec.
+Đối chiếu với mục 3, 4 và 7 của bản Identity. Khi code, xem [Identity rút gọn](../../specs/identity/MODULE.md) và [bản nháp đăng ký](../../specs/identity/IDN-01-register.md). Giữ các hành vi liên tính năng ở Module Specification, đưa luồng form và từng tình huống lỗi vào Feature Spec.

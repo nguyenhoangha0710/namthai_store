@@ -60,7 +60,7 @@ Vì sao không tạo sẵn hàng loạt interface, service, repository và thư 
 | `npm run test --workspace=@nt/api` | Build API và chạy ba test bằng node:test |
 | `npm run check` | Format → lint → typecheck → test. Nếu bước trước lỗi, chuỗi dừng để sửa |
 
-Bộ kiểm tra trên không bao gồm ba bài lab tài liệu trong [AGENTS.md](../../AGENTS.md). Chạy thêm lab tương ứng khi sửa hợp đồng hoặc mô hình bài học.
+Bộ kiểm tra trên không bao gồm các bài lab trong [mục lục tài liệu](../README.md). Chạy thêm lab tương ứng khi sửa hợp đồng hoặc mô hình bài học.
 
 ## 5. Thực hành review
 

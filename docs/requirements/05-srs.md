@@ -61,7 +61,7 @@ Khách cần chọn đúng mặt hàng thể thao và gửi yêu cầu mua. Shop
 | --- | --- | --- | --- |
 | FR-01 | Cho phép xem danh sách giày, đồ thể thao và phụ kiện cùng chi tiết từng mẫu mà không cần đăng nhập. | Gốc · YC-01, BR-001 | AT-01 |
 | FR-02 | Cho tìm theo tên và lọc theo môn. Khi không có kết quả, hiển thị trạng thái trống và cách bỏ lọc. | Gốc · QD-23, UC-01 | AT-01, AT-25 |
-| FR-03 | Khi mở mẫu có nhiều size, chờ khách chọn size trước khi thêm giỏ hoặc Mua ngay. Khi khách đổi màu hoặc size, hiển thị giá và tình trạng theo đúng SKU. Cho xem giá size hết hàng và chặn mua size đó. Không yêu cầu chọn size cho mặt hàng không có size. | BR-005, BR-013, [review bài 27](../../specs/00-common/design-requirements.md) | AT-02 |
+| FR-03 | Khi mở mẫu có nhiều size, chờ khách chọn size trước khi thêm giỏ hoặc Mua ngay. Khi khách đổi màu hoặc size, hiển thị giá và tình trạng theo đúng SKU. Cho xem giá size hết hàng và chặn mua size đó. Không yêu cầu chọn size cho mặt hàng không có size. | BR-005, BR-013, [review bài 27](../architecture/design-requirements.md) | AT-02 |
 | FR-04 | Cho khách tự đăng ký bằng email, mật khẩu, đăng nhập với thông tin hợp lệ và từ chối khi sai. | Gốc · BR-012 | AT-04 |
 | FR-37 | Từ chối đăng ký email đã thuộc tài khoản khách hoặc admin. Không tạo thêm tài khoản, không thay đổi quyền hay thông tin đăng nhập cũ. | Gốc · QD-23 | AT-58 |
 | FR-05 | Khi người chưa đăng nhập thêm hàng, yêu cầu đăng nhập và không ghi giỏ. Khách đã đăng nhập được thêm SKU đang bán vào giỏ riêng. | Gốc · YC-04, BR-002 | AT-03, AT-05 |

@@ -2,7 +2,7 @@
 
 **DR v0.1 · Bản nháp để review theo SRS 1.1** · Phạm vi bản học, một kho, giao dịch mô phỏng. Bản này mô tả hành vi cần xây dựng. Các mã AT là ca phải kiểm chứng khi triển khai.
 
-[Bài 27](../../docs/learning/27-design-requirements.md) · [SRS](../../docs/requirements/05-srs.md) · [Use case](../../docs/requirements/02-ca-su-dung.md) · [Ca nghiệm thu](../../docs/requirements/04-kiem-thu-nghiem-thu.md) · [OpenAPI và WebSocket](../../docs/api/15-tickets.openapi.yaml) · [Mô hình dữ liệu](../../docs/architecture/13-database-design.md)
+[Bài 27](../learning/27-design-requirements.md) · [SRS](../requirements/05-srs.md) · [Use case](../requirements/02-ca-su-dung.md) · [Ca nghiệm thu](../requirements/04-kiem-thu-nghiem-thu.md) · [OpenAPI và WebSocket](../api/15-tickets.openapi.yaml) · [Mô hình dữ liệu](13-database-design.md)
 
 ## 1. Cách đọc và phạm vi quyết định
 
@@ -14,7 +14,7 @@
 
 ## 2. Quy tắc chung
 
-Căn cứ [ADR-001](../../docs/adr/adr-001-kien-truc.md), [ADR-002](../../docs/adr/adr-002-module-boundaries.md), [ADR-003](../../docs/adr/adr-003-to-chuc-ma-nguon.md), [ADR-004](../../docs/adr/adr-004-transaction-concurrency-idempotency.md), [ADR-007](../../docs/adr/adr-007-typeorm.md) và [ADR-008](../../docs/adr/adr-008-frontend.md).
+Căn cứ [ADR-001](../adr/adr-001-kien-truc.md), [ADR-002](../adr/adr-002-module-boundaries.md), [ADR-003](../adr/adr-003-to-chuc-ma-nguon.md), [ADR-004](../adr/adr-004-transaction-concurrency-idempotency.md), [ADR-007](../adr/adr-007-typeorm.md) và [ADR-008](../adr/adr-008-frontend.md).
 
 | Mã DR | Nguồn | Thiết kế | Kiểm chứng |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ Căn cứ [ADR-001](../../docs/adr/adr-001-kien-truc.md), [ADR-002](../../docs/a
 
 ## 3. Identity · UC-02
 
-Áp dụng [ADR-006](../../docs/adr/adr-006-authentication-authorization.md). Identity cấp danh tính. Module sở hữu tài nguyên kiểm tra quyền trên từng tài nguyên.
+Áp dụng [ADR-006](../adr/adr-006-authentication-authorization.md). Identity cấp danh tính. Module sở hữu tài nguyên kiểm tra quyền trên từng tài nguyên.
 
 | Mã DR | Nguồn | Thiết kế | Kiểm chứng |
 | --- | --- | --- | --- |
@@ -80,7 +80,7 @@ Căn cứ [ADR-001](../../docs/adr/adr-001-kien-truc.md), [ADR-002](../../docs/a
 
 ## 7. Orders · UC-04 và UC-05
 
-Xem [luồng tuần tự và vòng đời](../../docs/architecture/12-sequence-state-machine.md). Orders điều phối. Inventory sở hữu các biến động kho. Cart sở hữu phép trừ giỏ.
+Xem [luồng tuần tự và vòng đời](12-sequence-state-machine.md). Orders điều phối. Inventory sở hữu các biến động kho. Cart sở hữu phép trừ giỏ.
 
 ### 7.1. Xác nhận ý định mua
 
@@ -144,7 +144,7 @@ Xem [luồng tuần tự và vòng đời](../../docs/architecture/12-sequence-s
 | RV-02 | Đã chốt ở bài 27 | Mẫu nhiều size chờ khách chọn. Size hết hàng xem giá được, không mua được. Xem DR-CAT-UI-01.02 và DR-CAT-UI-01.03. |
 | Q-01 | Mở · Identity | Email khác hoa thường hoặc khoảng trắng có trùng không? Chốt cách tạo email_key và chính sách mật khẩu trước task đăng ký. Schema Credentials hiện chỉ mô tả đầu vào dùng chung. |
 | Q-02 | Mở · Identity | Chốt danh sách thao tác chủ động được gia hạn mốc nhàn rỗi admin và tuổi thọ JWT. Không thay hạn phiên hoặc tính tải nền thành hoạt động. |
-| Q-03 | Mở · Catalog | Trước khi chọn size hiển thị giá nào? Khi đổi màu khiến size cũ không tồn tại, giao diện yêu cầu chọn lại ra sao? Xem [bản nháp UC-01](../02-catalog/features/20-uc01-feature-spec.md). |
+| Q-03 | Mở · Catalog | Trước khi chọn size hiển thị giá nào? Khi đổi màu khiến size cũ không tồn tại, giao diện yêu cầu chọn lại ra sao? Xem [bản nháp UC-01](../learning/20-uc01-feature-spec.md). |
 | Q-04 | Mở · Inventory | Chốt bố cục nút nhập và xuất, cách hiển thị kết quả chưa rõ và đối soát sau mất mạng khi thiết kế UI. Hợp đồng hiện dùng delta có dấu. |
 | Q-05 | Mở · Orders | Khi tải lại toàn trang lúc chưa rõ kết quả, có khôi phục được khóa và nội dung lần đặt không? ADR-008 mới đảm bảo trong phiên ứng dụng đang chạy. |
 | Q-06 | Mở · Reporting | Ghi cấu hình máy đo và duyệt lại ngưỡng thời gian trước khi dùng NFR-06 làm điều kiện nghiệm thu tốc độ. |

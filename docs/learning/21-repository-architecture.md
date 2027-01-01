@@ -48,9 +48,11 @@ nt-store/                           một Git repo
     labs/                           mã thực hành
     assets/                         ảnh và sơ đồ
   specs/
-    00-common/                      yêu cầu thiết kế chung
-    01-identity/                    đặc tả tài khoản và phiên
-    02-catalog/features/            đặc tả UC-01
+    SPEC.md                         quy tắc chung khi code
+    identity/
+      MODULE.md                     tài khoản và phiên
+      IDN-05-session.md             tính năng cụ thể
+    catalog/                        MODULE.md và đặc tả UC-01
     templates/                      mẫu đặc tả
   apps/
     api/                            tạo trước

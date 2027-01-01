@@ -1,6 +1,6 @@
 # Frontend Architecture và State Management · NT Store
 
-**Đã duyệt theo [ADR-008](../adr/adr-008-frontend.md)** · 1B lưu bộ lọc trong URL, 2C tính tổng từ lựa chọn, 3B giữ lượng và giá theo thiết bị. Phương án 4C do người hướng dẫn chọn. Bước tiếp theo là [đặc tả UC-01](../../specs/02-catalog/features/20-uc01-feature-spec.md). [Chạy bài thực hành](../labs/19-cart-state.test.mts) · [SRS](../requirements/05-srs.md) · [API Contract](../api/15-api-design-contract.md)
+**Đã duyệt theo [ADR-008](../adr/adr-008-frontend.md)** · 1B lưu bộ lọc trong URL, 2C tính tổng từ lựa chọn, 3B giữ lượng và giá theo thiết bị. Phương án 4C do người hướng dẫn chọn. Bước tiếp theo là [đặc tả UC-01](../learning/20-uc01-feature-spec.md). [Chạy bài thực hành](../labs/19-cart-state.test.mts) · [SRS](../requirements/05-srs.md) · [API Contract](../api/15-api-design-contract.md)
 
 ## 1. Bắt đầu bằng một màn hình
 

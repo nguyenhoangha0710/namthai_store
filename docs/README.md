@@ -2,16 +2,16 @@
 
 [Chạy dự án](../README.md) · [Quy ước cho AI](../AGENTS.md) · [Tóm tắt nghiệp vụ](requirements/README.md)
 
-**Khi code**, tra yêu cầu trong SRS, mở đặc tả module rồi đối chiếu ADR, hợp đồng API và ca nghiệm thu. **Khi học**, dùng số đầu tên tệp để tìm lại tài liệu cũ. Số tệp và số bài trong một số tiêu đề đầu khóa khác nhau.
+**Khi code**, đọc [SPEC chung](../specs/SPEC.md), MODULE của phần đang sửa và một file tính năng. Dùng mục lục này để tra đúng yêu cầu hoặc quyết định khi cần. **Khi học**, dùng số đầu tên tệp để tìm lại tài liệu cũ. Số tệp và số bài trong một số tiêu đề đầu khóa khác nhau.
 
 ## Đặc tả đang làm việc
 
 | Phạm vi | Tài liệu | Trạng thái |
 | --- | --- | --- |
 | Toàn cửa hàng | [SRS 1.1](requirements/05-srs.md) · [Nghiệm thu](requirements/04-kiem-thu-nghiem-thu.md) | Căn cứ nghiệp vụ. Mục tiêu thời gian NFR-06 còn tham khảo |
-| Sáu module | [Design Requirements](../specs/00-common/design-requirements.md) | Bản nháp v0.1, quyết định và câu hỏi mở ở mục 10 |
-| Identity | [Module Specification](../specs/01-identity/module-spec.md) · [Chính sách xác thực](adr/adr-006-authentication-authorization.md) | Đang review. Đã có [test quy tắc thời hạn](../apps/api/test/unit/identity-session/session-policy.test.mjs) |
-| Catalog | [UC-01 · Tìm và chọn SKU](../specs/02-catalog/features/20-uc01-feature-spec.md) | Đã chốt hành vi chọn size, wireframe còn là đề xuất |
+| Sáu module | [Design Requirements](architecture/design-requirements.md) | Bản nháp v0.1, quyết định và câu hỏi mở ở mục 10 |
+| Identity | [Module Specification](../specs/identity/MODULE.md) · [Chính sách xác thực](adr/adr-006-authentication-authorization.md) | [Đăng ký](../specs/identity/IDN-01-register.md) đang review. [Phiên](../specs/identity/IDN-05-session.md) có [test quy tắc thời hạn](../apps/api/test/unit/identity-session/session-policy.test.mjs) |
+| Catalog | [UC-01 · Tìm và chọn SKU](../specs/catalog/CAT-04-search-product.md) | Đã chốt hành vi chọn size, [wireframe](learning/20-uc01-feature-spec.md) còn là đề xuất |
 | API | [OpenAPI và WebSocket](api/15-tickets.openapi.yaml) · [15 · Cách đọc hợp đồng](api/15-api-design-contract.md) | Bản 0.4.0-review. [Script kiểm tra](api/15-check-contract.py) chỉ kiểm tra tĩnh |
 
 ## Yêu cầu và nghiệp vụ
@@ -39,7 +39,7 @@ Mở cột giữa để học cách thiết kế. Cột cuối dẫn tới các 
 
 ## Hướng dẫn và thực hành
 
-- **Học viết spec** · [BRD, FR, NFR và BR](learning/huong-dan-phan-biet-yeu-cau.md) · [27 · Design Requirements](learning/27-design-requirements.md) · [28 · Module Specification](learning/28-module-specification.md) · [Mẫu module](../specs/templates/module-spec.template.md)
+- **Học viết spec** · [BRD, FR, NFR và BR](learning/huong-dan-phan-biet-yeu-cau.md) · [27 · Design Requirements](learning/27-design-requirements.md) · [28 · Module Specification](learning/28-module-specification.md) · [Ví dụ Identity dài](learning/28-identity-example.md) · [Mẫu module](../specs/templates/module.template.md) · [Mẫu tính năng](../specs/templates/feature.template.md)
 - **Chạy dự án** · [25 · Khởi tạo NestJS](learning/25-project-initialization.md) · [26 · GitHub Actions](learning/26-github-actions.md)
 - **Thử SQL** · [Schema SQLite](labs/13-schema-lab.sql) và [dữ liệu thử](labs/13-demo-lab.sql) chạy theo mục 6 của bài ERD. [Lab migration PostgreSQL](labs/18-session-migration-lab.sql) dùng database thử. Các file này chỉ phục vụ bài học.
 
