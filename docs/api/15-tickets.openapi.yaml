@@ -2468,6 +2468,8 @@ components:
       additionalProperties: false
       required:
         - skuId
+        - productId
+        - imageRef
         - code
         - color
         - size
@@ -2479,6 +2481,13 @@ components:
       properties:
         skuId:
           $ref: '#/components/schemas/Id'
+        productId:
+          $ref: '#/components/schemas/Id'
+        imageRef:
+          type:
+            - string
+            - 'null'
+          description: Ảnh riêng của SKU, không có thì ảnh chung đầu tiên của mẫu, không có nữa thì null.
         code:
           type: string
           pattern: \S
@@ -2503,6 +2512,7 @@ components:
         quantity:
           type: integer
           minimum: 1
+          maximum: 1000
     Cart:
       type: object
       additionalProperties: false
@@ -2529,6 +2539,7 @@ components:
         quantityToAdd:
           type: integer
           minimum: 1
+          maximum: 1000
     SetLine:
       type: object
       additionalProperties: false
@@ -2538,6 +2549,7 @@ components:
         quantity:
           type: integer
           minimum: 1
+          maximum: 1000
     TicketLine:
       type: object
       additionalProperties: false

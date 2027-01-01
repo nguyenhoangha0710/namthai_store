@@ -1,7 +1,9 @@
 import type { EntityManager } from 'typeorm';
+import type { OfferReader } from './application/ports/offer-reader';
 import type { ProductReader } from './application/ports/product-reader';
 import type { SkuDirectory } from './application/ports/sku-directory';
 import { ProductEditor } from './application/product-editor';
+import { TypeOrmOfferReader } from './infrastructure/typeorm/typeorm-offer-reader';
 import { TypeOrmProductReader } from './infrastructure/typeorm/typeorm-product-reader';
 import { TypeOrmProductStore } from './infrastructure/typeorm/typeorm-product-store';
 import { TypeOrmSkuDirectory } from './infrastructure/typeorm/typeorm-sku-directory';
@@ -13,3 +15,5 @@ export const catalogEditor = (manager: EntityManager): ProductEditor =>
   new ProductEditor(new TypeOrmProductStore(manager));
 export const catalogSkus = (manager: EntityManager): SkuDirectory =>
   new TypeOrmSkuDirectory(manager);
+export const catalogOffers = (manager: EntityManager): OfferReader =>
+  new TypeOrmOfferReader(manager);

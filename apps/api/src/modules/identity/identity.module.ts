@@ -4,6 +4,7 @@ import { DatabaseModule } from '../../database/database.module';
 import { useCase } from '../../shared/use-case';
 import { Authenticate } from './application/authenticate';
 import { AuthorizeAdmin } from './application/authorize-admin';
+import { AuthorizeCustomer } from './application/authorize-customer';
 import { LogIn } from './application/log-in';
 import { LogOut } from './application/log-out';
 import { LoginIssuer } from './application/login-issuer';
@@ -18,6 +19,7 @@ import { TypeOrmSessionRepository } from './infrastructure/typeorm/typeorm-sessi
 import { AccessGuard } from './presentation/access.guard';
 import { AccountsController } from './presentation/accounts.controller';
 import { AdminGuard } from './presentation/admin.guard';
+import { CustomerGuard } from './presentation/customer.guard';
 import { LoginAttempts } from './presentation/login-attempts';
 import { MeController } from './presentation/me.controller';
 import { SessionsController } from './presentation/sessions.controller';
@@ -57,6 +59,7 @@ const useCases = [
   useCase(LogOut, [TypeOrmSessionRepository, Sha256RefreshTokens, Clock]),
   useCase(Authenticate, [JoseAccessTokens, TypeOrmSessionRepository, Clock]),
   useCase(AuthorizeAdmin, [Authenticate, TypeOrmSessionRepository, Clock]),
+  useCase(AuthorizeCustomer, [Authenticate]),
 ];
 
 @Module({
@@ -68,7 +71,15 @@ const useCases = [
     { provide: LoginAttempts, useFactory: () => new LoginAttempts() },
     AccessGuard,
     AdminGuard,
+    CustomerGuard,
   ],
-  exports: [Authenticate, AccessGuard, AuthorizeAdmin, AdminGuard],
+  exports: [
+    Authenticate,
+    AccessGuard,
+    AuthorizeAdmin,
+    AdminGuard,
+    AuthorizeCustomer,
+    CustomerGuard,
+  ],
 })
 export class IdentityModule {}

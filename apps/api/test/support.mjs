@@ -106,6 +106,18 @@ export async function startAdmin(t, db) {
     patchSku: (id, changes) => send('PATCH', `/skus/${id}`, changes),
     adjust: (skuId, delta, reason = 'Nhập bổ sung') =>
       send('POST', `/inventory/${skuId}/adjustments`, { delta, reason }),
+    // A product on sale with the given SKUs, each with this many on hand. Returns the SKU ids.
+    async stocked(skus, fields) {
+      const product = await admin.onSale(
+        fields,
+        skus.map(([code, , more]) => ({ code, size: code, ...more })),
+      );
+      const ids = product.skus.map(({ skuId }) => skuId);
+      for (const [index, [, onHand]] of skus.entries()) {
+        if (onHand > 0) await expect(201, admin.adjust(ids[index], onHand));
+      }
+      return ids;
+    },
     balance: async (skuId) => (await send('GET', `/inventory/${skuId}`)).body,
     read: async (id) => (await send('GET', `/products/${id}`)).body,
     // A product on sale with one SKU for each of the given fields.
@@ -132,4 +144,21 @@ export async function countQueries(run) {
     pg.Client.prototype.query = original;
   }
   return count;
+}
+
+// A signed in customer with short calls for the cart.
+export async function startCustomer(db, api, email = 'nam@example.com') {
+  const accountId = await addAccount(db, email);
+  const session = await api.open(email);
+  const call = (method, path, body, options) =>
+    api.call(method, `/cart${path}`, { token: session.access, body, ...options });
+  return {
+    accountId,
+    session,
+    call,
+    cart: async () => (await call('GET', '')).body,
+    add: (skuId, quantityToAdd = 1) => call('POST', '/items', { skuId, quantityToAdd }),
+    set: (skuId, quantity) => call('PUT', `/items/${skuId}`, { quantity }),
+    remove: (skuId) => call('DELETE', `/items/${skuId}`),
+  };
 }
