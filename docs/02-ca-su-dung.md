@@ -65,7 +65,7 @@ Chỉ một nhánh kết thúc được thực hiện. Xác nhận, trừ tồn 
 
 1. Khách chọn nhóm hàng, tìm theo tên hoặc lọc theo môn thể thao.
 2. Mở chi tiết, xem ảnh, mô tả, giá và các lựa chọn hợp lệ.
-3. Chọn đủ thuộc tính để xác định một SKU. Ví dụ giày trắng size 41 và giày trắng size 42 là hai SKU riêng.
+3. Với mẫu có nhiều size, hệ thống chờ khách chọn size. Size hết hàng vẫn xem được giá và không thể mua. Chọn đủ thuộc tính để xác định một SKU. Ví dụ giày trắng size 41 và giày trắng size 42 là hai SKU riêng.
 4. Giao diện nhận giá và số lượng có thể bán theo SKU qua WebSocket. Băng keo chỉ có một SKU, không yêu cầu chọn size.
 5. Chọn **Mua ngay** để xem tóm tắt cho SKU hiện tại hoặc thêm vào giỏ. Đăng nhập bằng vai trò khách trước khi mua.
 
@@ -132,7 +132,7 @@ Admin tạo sản phẩm với tên, nhóm, mô tả, ảnh, môn phù hợp và
 
 Tạo SKU mới với cả ba số hiện có, đang giữ và có thể bán bằng 0. Admin nhập kho lần đầu qua thao tác điều chỉnh có lý do như các lần sau. Đổi mã SKU không khởi tạo lại kho.
 
-Admin tìm theo tên hoặc mã SKU để xem **tồn hiện có, đang giữ, có thể bán**. Admin có thể tăng, giảm tồn hiện có với lý do bắt buộc. Từ chối khi thiếu lý do hoặc số mới thấp hơn lượng đang giữ. Khi hợp lệ, lưu lý do và cập nhật tồn, giữ nguyên lượng đang giữ và doanh số. Đề xuất ghi thêm người thực hiện, thời điểm và mức thay đổi để tra cứu lịch sử.
+Admin tìm theo tên hoặc mã SKU để xem **tồn hiện có, đang giữ, có thể bán**. Admin tự nhập hoặc xuất thủ công với lý do bắt buộc trong kho mô phỏng. Không có bước kiểm kê hoặc kết nối kho thật. Xác nhận ticket đã trừ kho, không cần xuất thủ công thêm cho ticket đó. Từ chối khi thiếu lý do hoặc số mới thấp hơn lượng đang giữ. Khi hợp lệ, lưu lý do và cập nhật tồn, giữ nguyên lượng đang giữ và doanh số. Đề xuất ghi thêm người thực hiện, thời điểm và mức thay đổi để tra cứu lịch sử.
 
 ### UC-08 · Báo cáo doanh số — YC-09, QD-02
 

@@ -116,6 +116,10 @@ Số thứ tự dưới đây dùng để dễ đọc. Tra mã QD trong [sổ qu
 
 Các ca bổ sung AT-25 đến AT-78 được nối với từng yêu cầu trong SRS, mục 3 và 4.
 
+## Bài 27 · Yêu cầu thiết kế
+
+[Học cách viết DR](docs/27-design-requirements.md) · [DR v0.1 cho sáu module](specs/00-common/design-requirements.md). Bản nháp dựa trên SRS 1.1. Đã làm rõ phạm vi nhập xuất thủ công và cách chọn size. Xem mục 10 của DR để phân biệt quyết định với câu hỏi còn mở.
+
 ## Trước khi giao AI triển khai
 
 Xem [AGENTS.md](AGENTS.md) cùng [ADR-011](docs/adr-011-github-flow.md). Đối chiếu spec, ca nghiệm thu và diff trên nhánh riêng trước khi tích hợp vào main.

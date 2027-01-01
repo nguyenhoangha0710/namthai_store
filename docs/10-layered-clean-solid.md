@@ -147,14 +147,14 @@ Lấy danh tính từ phiên đã xác thực. Orders kiểm tra chủ sở hữ
 
 ## 7. Review cuối bài · AdjustInventory (UC-07)
 
-**Tình huống** — G42 có 10 đôi, đang giữ 4 nên còn 6 đôi có thể bán. Admin muốn đặt tồn hiện có mới bằng 3 với lý do “Kiểm kê thực tế”. Đây là số dư đích, khác với thao tác giảm đi 3 đôi. Mỗi dòng dưới đây bắt đầu độc lập từ cùng số dư ban đầu.
+**Tình huống** — G42 có 10 đôi, đang giữ 4 nên còn 6 đôi có thể bán. Admin muốn xuất thủ công 7 đôi với lý do “Chuyển sang trưng bày”. Mức thay đổi là −7, tồn dự kiến còn 3. Mỗi dòng dưới đây bắt đầu độc lập từ cùng số dư ban đầu.
 
 | Thao tác | Kết quả | Hiện có | Đang giữ | Có thể bán |
 | --- | --- | ---: | ---: | ---: |
-| Đặt tồn bằng 3 | Từ chối vì 3 < 4 | 10 | 4 | 6 |
-| Đặt tồn bằng 4, lý do hợp lệ | Chấp nhận vì bằng lượng đang giữ | 4 | 4 | 0 |
+| Xuất 7 đôi | Từ chối vì 3 < 4 | 10 | 4 | 6 |
+| Xuất 6 đôi, lý do hợp lệ | Chấp nhận vì bằng lượng đang giữ | 4 | 4 | 0 |
 | Giảm đi 3, lý do hợp lệ | Chấp nhận, tồn mới bằng 7 | 7 | 4 | 3 |
-| Đặt tồn bằng 7, ghi lịch sử thất bại | Hoàn tác toàn bộ | 10 | 4 | 6 |
+| Xuất 3 đôi, ghi lịch sử thất bại | Hoàn tác toàn bộ | 10 | 4 | 6 |
 
 **Câu 1 · Quy tắc.** BR-013 và BR-017 yêu cầu tồn hiện có ít nhất bằng lượng đang giữ. Lý do hợp lệ không cho phép phá vỡ điều kiện này. Không tự hủy phiếu của khách để giảm lượng giữ. Phiếu và doanh số không thay đổi khi điều chỉnh kho.
 
@@ -162,12 +162,12 @@ Lấy danh tính từ phiên đã xác thực. Orders kiểm tra chủ sở hữ
 
 | Tầng | Việc cần làm |
 | --- | --- |
-| Presentation | Đọc định danh biến thể, số lượng đích và lý do. Lấy người thao tác từ phiên đã xác thực. Trả kết quả hoặc lỗi phù hợp |
+| Presentation | Đọc định danh biến thể, số lượng thay đổi có dấu và lý do. Lấy người thao tác từ phiên đã xác thực. Trả kết quả hoặc lỗi phù hợp |
 | Application | Kiểm tra quyền admin. Trong một giao dịch, lấy số dư cần bảo vệ, gọi Domain, yêu cầu lưu số dư và biến động kèm lý do |
 | Domain | Từ chối lý do rỗng hoặc chỉ có khoảng trắng. Kiểm tra tồn mới ≥ lượng giữ. Khi hợp lệ, giữ nguyên lượng đang giữ và tính số có thể bán |
 | Infrastructure | Bảo vệ số dư trước cập nhật cạnh tranh, thực thi ghi tồn và lịch sử trong cùng giao dịch, commit hoặc rollback |
 
-**Câu 3 · Lỗi giữa chừng.** Nếu ghi lịch sử thất bại, rollback lần ghi tồn và báo lỗi. Để thử được nhánh này, dùng mức đích hợp lệ như 7. Nếu dùng 3, Domain từ chối trước khi có bất kỳ lần ghi nào, nên chưa kiểm tra được rollback. Dùng một lần đọc độc lập để xác nhận số dư vẫn là 10 / 4 / 6 và không có bản ghi điều chỉnh thành công của lần lỗi.
+**Câu 3 · Lỗi giữa chừng.** Nếu ghi lịch sử thất bại, rollback lần ghi tồn và báo lỗi. Để thử được nhánh này, thử xuất 3 đôi để còn 7. Nếu xuất 7 đôi, Domain từ chối trước khi có bất kỳ lần ghi nào, nên chưa kiểm tra được rollback. Dùng một lần đọc độc lập để xác nhận số dư vẫn là 10 / 4 / 6 và không có bản ghi điều chỉnh thành công của lần lỗi.
 
 **Câu 4 · Đổi hệ quản trị.** Nếu chuyển từ MySQL sang PostgreSQL, phần chịu tác động chính là Infrastructure, cấu hình khởi động, migration và kiểm thử tích hợp. Rà lại truy vấn, khóa, ràng buộc và hành vi giao dịch. Khi hợp đồng giữ nguyên, quy tắc Domain, ca sử dụng Application và giao diện Presentation có thể giữ nguyên. Đây là tình huống học tập. Dự án đã chọn [PostgreSQL](16-tech-stack.md).
 

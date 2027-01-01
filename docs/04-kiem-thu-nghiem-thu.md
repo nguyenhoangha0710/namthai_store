@@ -13,7 +13,7 @@ Trong các ca tạo ticket, mặc định khách đã chọn các dòng nêu tro
 | Mã / Ca sử dụng | Giả sử và hành động | Kết quả mong đợi |
 | --- | --- | --- |
 | AT-01 / UC-01 | Khách vãng lai mở danh sách và chi tiết, lọc theo môn Đá bóng | Xem được hàng đang bán, không yêu cầu đăng nhập chỉ để xem. Hàng ngừng bán không xuất hiện |
-| AT-02 / UC-01 | Riêng ca này, G42 giá 550.000 ₫ và đã được giữ hết. Chọn G41 → G42 → G41 rồi mở K | Giá lần lượt 500.000 ₫ → 550.000 ₫ → 500.000 ₫. G42 không mua được, G41 vẫn mua được. K không yêu cầu size |
+| AT-02 / UC-01 | Riêng ca này, G42 giá 550.000 ₫ và đã được giữ hết. Mở mẫu nhiều size, thử mua trước khi chọn. Chọn G41 → G42 → G41 rồi mở K | Ban đầu chưa chọn size, chặn thêm giỏ và Mua ngay. Giá lần lượt 500.000 ₫ → 550.000 ₫ → 500.000 ₫. G42 không mua được, G41 vẫn mua được. K không yêu cầu size |
 | AT-03 / UC-02 | Chưa đăng nhập, bấm thêm giỏ hoặc gửi yêu cầu thêm trực tiếp | Mời đăng nhập, không thêm hàng và không có lượt giữ |
 | AT-04 / UC-02 | A tự đăng ký email và mật khẩu, thử đăng nhập sai rồi đăng nhập đúng từ trang G41 | Sai mật khẩu không mở phiên. Đăng nhập đúng bằng tài khoản vừa tạo nhận vai trò khách, có thể tiếp tục chọn hàng |
 | AT-05 / UC-03 | A thêm G41 hai lần, mỗi lần một đôi, rồi thêm G42 | Hai dòng, tổng ba đôi và 1.500.000 ₫. Tồn có thể bán của G41 vẫn là 5 và G42 vẫn là 1 |
@@ -36,7 +36,7 @@ Trong các ca tạo ticket, mặc định khách đã chọn các dòng nêu tro
 | AT-17 / UC-05 | A hủy trong lúc admin xác nhận phiếu giữ 2 G41. Thử hai lượt độc lập, cho từng phía ghi thành công trước | Hủy trước thì Đã hủy, hiện có 5, giữ 0, doanh số 0 ₫. Xác nhận trước thì Hoàn tất, hiện có 3, giữ 0, doanh số 1.000.000 ₫. Bên còn lại có quyền xem nhận trạng thái cuối |
 | AT-18 / UC-06 | Admin tạo sản phẩm, tạo SKU, xem, sửa tên và xóa bản nháp chưa dùng | Danh sách và chi tiết phản ánh thao tác. Từ chối tạo mã SKU trùng |
 | AT-19 / UC-06 | A có phiếu chờ 1 G41 giá 500.000 ₫. B có G41 trong giỏ. Admin ngừng bán G41, B thử đặt rồi admin xác nhận phiếu A | B không đặt được. Phiếu A vẫn giữ 1 đôi tới khi xác nhận. Sau xác nhận, G41 còn 4, giữ 0, doanh số 500.000 ₫. Theo FR-26, thử xóa hẳn mẫu đã có phiếu và kiểm tra bị từ chối |
-| AT-20 / UC-07 | G41 đang giữ 2 đôi. Admin xem tồn và đề nghị giảm số hiện có xuống 1 với lý do kiểm kê | Hiển thị 5 hiện có, 2 giữ, 3 có thể bán. Từ chối điều chỉnh sai |
+| AT-20 / UC-07 | G41 đang giữ 2 đôi. Admin xem tồn và yêu cầu xuất thủ công 4 đôi với lý do “Chuyển sang trưng bày” | Hiển thị 5 hiện có, 2 giữ, 3 có thể bán. Từ chối điều chỉnh sai |
 | AT-21 / UC-08 | Phiếu AT-07 tạo hôm qua, xác nhận hôm nay. Một phiếu khác đang chờ | Hôm nay có 1 phiếu xác nhận, 3 đơn vị, 1.020.000 ₫. Hôm qua chưa có doanh số từ phiếu này |
 | AT-22 / UC-06–08 | Khách thường gửi yêu cầu sửa giá, xác nhận ticket hoặc xem báo cáo | Mọi yêu cầu bị từ chối, không lộ dữ liệu quản trị, không thay đổi kho |
 | AT-23 / UC-04–05 | Giả lập lỗi sau dòng đầu, trước khi hoàn tất thay đổi của phiếu nhiều dòng. Thử khi tạo và khi xác nhận | Không để lại cập nhật một phần. Kho, giỏ, phiếu và báo cáo khớp trạng thái trước thao tác lỗi |
@@ -52,7 +52,7 @@ Các ca dưới đây dùng cùng dữ liệu đầu vào trừ khi nêu riêng.
 | AT-26 / UC-02 | A đăng xuất. Thử xem lại phiếu và thay đổi giỏ bằng phiên trước đó | Không hiện dữ liệu cá nhân và không thay đổi giỏ. Cần đăng nhập lại |
 | AT-27 / UC-04 | A mở giỏ trống, thử bắt đầu mua từ giỏ mà không chọn dòng nào | Báo giỏ trống, không tạo phiếu và không giữ hàng |
 | AT-28 / UC-05 | A mở lịch sử sau khi tạo phiếu AT-07, mở chi tiết trước và sau khi admin xác nhận | Đúng mã, chủ phiếu, hai dòng, đơn giá, tổng 1.020.000 ₫ và thời gian. Trạng thái từ Chờ xác nhận chuyển thành Hoàn tất |
-| AT-29 / UC-07 | G41 có 5 đôi, đang giữ 2. Admin tăng 2 với lý do “Nhập bổ sung”, sau đó giảm về 2 với lý do “Kiểm kê lại” | Lần lượt hiện có 7 rồi 2, có thể bán 5 rồi 0. Cả hai lần vẫn giữ 2, lưu lý do, không đổi phiếu hay doanh số |
+| AT-29 / UC-07 | G41 có 5 đôi, đang giữ 2. Admin tăng 2 với lý do “Nhập bổ sung”, sau đó xuất thủ công 5 với lý do “Chuyển sang trưng bày” | Lần lượt hiện có 7 rồi 2, có thể bán 5 rồi 0. Cả hai lần vẫn giữ 2, lưu lý do, không đổi phiếu hay doanh số |
 | AT-30 / UC-08 | Tạo phiếu như AT-07. Sau đó đổi giá G41 lên 550.000 ₫, xác nhận phiếu, xem báo cáo kỳ này và một kỳ trống | Phiếu vẫn ghi 500.000 ₫/đôi. Kỳ có phiếu gồm 1 phiếu, 3 đơn vị, 1.020.000 ₫. Kỳ trống có ba số 0 |
 | AT-31 / UC-05 | A tạo phiếu giữ 1 G42. Chuyển đồng hồ thử nghiệm tới 48 giờ sau mà không ai xử lý, sau đó A hủy | Trước khi hủy vẫn chờ, giữ 1, có thể bán 0. Sau hủy, giữ 0, có thể bán 1. Doanh số vẫn 0 |
 | AT-32 / UC-08 | Làm theo NFR-06 với 1.000 phiếu hoàn tất, mỗi phiếu có 1 G41 và 1 K. Ghi cấu hình máy và 100 thời gian đo | Mỗi lần trả đúng 1.000 phiếu, 2.000 đơn vị, 520.000.000 ₫. Mục tiêu tham khảo là ít nhất 95 lượt trong 2 giây |

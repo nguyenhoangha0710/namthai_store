@@ -65,7 +65,9 @@ Hết hàng · Chọn size khác
 
 Ở 1280 px, đề xuất đặt bộ lọc bên trái danh sách, ảnh bên trái thông tin khi xem chi tiết. Trên cả hai độ rộng, hiển thị trạng thái bằng chữ, có dấu focus rõ, không cuộn ngang toàn trang. Với K, bỏ hẳn hàng chọn size. Khi quay lại danh sách, giữ URL tìm kiếm trước đó.
 
-**Đề xuất cần duyệt** · Nếu có nhiều size, chờ người xem chọn rõ size và hiển thị khoảng giá của SKU công khai trước khi chọn. Hiện cả size hết hàng để khách xem thông tin. Nếu đổi màu khiến size cũ không tồn tại, bỏ chọn size và yêu cầu chọn lại. Không hiển thị giá của tổ hợp cũ như giá của tổ hợp mới.
+**Đã chốt ở [bài 27](../specs/00-common/design-requirements.md)** · Mẫu nhiều size chờ khách chọn, chưa cho thêm giỏ hay Mua ngay trước khi chọn. Size hết hàng vẫn xem được giá, chặn cả hai thao tác mua.
+
+**Đề xuất cần duyệt** · Hiển thị khoảng giá của SKU công khai trước khi chọn. Nếu đổi màu khiến size cũ không tồn tại, bỏ chọn size và yêu cầu chọn lại. Không hiển thị giá của tổ hợp cũ như giá của tổ hợp mới.
 
 ## 4. Hợp đồng và trạng thái màn hình
 
@@ -83,7 +85,7 @@ Hết hàng · Chọn size khác
 | Mã | Given | When | Then | Truy vết |
 | --- | --- | --- | --- | --- |
 | AC-01 | Khách chưa đăng nhập, có mẫu mở và mẫu ẩn | Lọc môn Đá bóng, mở mẫu đang bán | Chỉ thấy mẫu công khai khớp, xem được chi tiết, không bị buộc đăng nhập | FR-01, AT-01 |
-| AC-02 | Đang xem G41 theo dữ liệu AT-02 | Chọn 42 rồi quay lại 41 | Lần lượt G42, 550.000 ₫, hết hàng, chặn mua rồi G41, 500.000 ₫, còn hàng, cho khách có quyền đi tiếp | FR-03, AT-02 |
+| AC-02 | Mở mẫu nhiều size theo AT-02 | Quan sát lần đầu, chọn 41 → 42 → 41 | Ban đầu chưa chọn size, chặn thêm giỏ và Mua ngay. G41 còn hàng, G42 giá 550.000 ₫, hết hàng, chặn mua rồi G41 giá 500.000 ₫, còn hàng, cho khách có quyền đi tiếp | FR-03, AT-02 |
 | AC-03 | K là SKU duy nhất của băng keo | Mở chi tiết sau khi xem giày | Thấy 20.000 ₫, còn hàng, không có yêu cầu chọn size, không còn mã giày | FR-03, AT-02 |
 | AC-04 | Có tên khớp, đang có bộ lọc | Tìm tên có thật, đổi sang chuỗi không khớp rồi bỏ lọc | Thấy mẫu khớp, sau đó trạng thái trống và cuối cùng danh sách ban đầu | FR-02, AT-25 |
 | AC-05 | Hai màn hình cùng xem G41 giá 500.000 ₫ | Nhận giá 550.000 ₫ rồi một revision cũ | Cả hai giữ giá 550.000 ₫, không cần tải lại, không đổi lựa chọn | FR-40, AT-66, AT-69 |
@@ -97,8 +99,8 @@ Hết hàng · Chọn size khác
 
 ## 6. Bài review trước khi giao AI viết code
 
-1. Khách mở mẫu nhiều size. Chờ chọn size hay chọn sẵn một size còn hàng? Hãy nêu rủi ro khi khách bấm mua quá nhanh.
-2. Với G42 hết hàng, làm sao cho xem được giá mà vẫn chặn mua? Thử đối chiếu với AT-02.
+1. Khách mở mẫu nhiều size và chưa chọn. Hiển thị giá thế nào để tránh hiểu nhầm giá của một SKU cụ thể?
+2. Khi đổi màu khiến size cũ không còn tồn tại, giao diện nên hướng dẫn khách chọn lại ra sao?
 3. Giả sử G41 đang được chọn, G42 vừa có hàng trở lại. Viết một tiêu chí Given / When / Then để kiểm tra cả lựa chọn hiện tại và dữ liệu vừa thay đổi.
 
 Sau khi duyệt, cập nhật spec và wireframe, ghi rõ câu nào trở thành quyết định rồi chia việc triển khai và kiểm thử. Không mở rộng bộ lọc size nếu chưa thống nhất yêu cầu và cập nhật API. Chưa có kết quả nghiệm thu UI ở bước này.

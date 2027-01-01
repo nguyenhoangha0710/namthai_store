@@ -5,7 +5,7 @@
 
 ## 1. Mục tiêu và phạm vi
 
-Khách cần chọn đúng mặt hàng thể thao và gửi yêu cầu mua. Shop cần biết hàng nào đã được giữ, còn bán được bao nhiêu và giá trị phiếu đã hoàn tất. Bản học mô phỏng một kho và việc nhận hàng. Không thu tiền, gọi kho thật, giao vận hoặc hạch toán kế toán.
+Khách cần chọn đúng mặt hàng thể thao và gửi yêu cầu mua. Shop cần biết hàng nào đã được giữ, còn bán được bao nhiêu và giá trị phiếu đã hoàn tất. Bản học mô phỏng một kho và việc nhận hàng. Admin tự quản lý nhập và xuất thủ công, không có quy trình kiểm kê. Khi admin xác nhận ticket, hệ thống trừ kho theo BR-006. Không thu tiền, gọi kho thật, giao vận hoặc hạch toán kế toán.
 
 **Ranh giới người dùng** — Khách vãng lai xem hàng và tự đăng ký. Mỗi tài khoản có đúng một vai trò. Khách đã đăng nhập quản lý giỏ và phiếu của mình. Admin muốn mua phải dùng một tài khoản khách riêng. Admin quản lý sản phẩm, xem và điều chỉnh tồn có lý do, xử lý phiếu và xem báo cáo. Không có tài khoản nhân viên kho riêng trong bản này.
 
@@ -61,7 +61,7 @@ Khách cần chọn đúng mặt hàng thể thao và gửi yêu cầu mua. Shop
 | --- | --- | --- | --- |
 | FR-01 | Cho phép xem danh sách giày, đồ thể thao và phụ kiện cùng chi tiết từng mẫu mà không cần đăng nhập. | Gốc · YC-01, BR-001 | AT-01 |
 | FR-02 | Cho tìm theo tên và lọc theo môn. Khi không có kết quả, hiển thị trạng thái trống và cách bỏ lọc. | Gốc · QD-23, UC-01 | AT-01, AT-25 |
-| FR-03 | Khi khách đổi màu hoặc size, hiển thị giá và tình trạng theo đúng SKU. Không yêu cầu chọn size cho mặt hàng không có size. | Suy ra · BR-005, BR-013 | AT-02 |
+| FR-03 | Khi mở mẫu có nhiều size, chờ khách chọn size trước khi thêm giỏ hoặc Mua ngay. Khi khách đổi màu hoặc size, hiển thị giá và tình trạng theo đúng SKU. Cho xem giá size hết hàng và chặn mua size đó. Không yêu cầu chọn size cho mặt hàng không có size. | BR-005, BR-013, [review bài 27](../specs/00-common/design-requirements.md) | AT-02 |
 | FR-04 | Cho khách tự đăng ký bằng email, mật khẩu, đăng nhập với thông tin hợp lệ và từ chối khi sai. | Gốc · BR-012 | AT-04 |
 | FR-37 | Từ chối đăng ký email đã thuộc tài khoản khách hoặc admin. Không tạo thêm tài khoản, không thay đổi quyền hay thông tin đăng nhập cũ. | Gốc · QD-23 | AT-58 |
 | FR-05 | Khi người chưa đăng nhập thêm hàng, yêu cầu đăng nhập và không ghi giỏ. Khách đã đăng nhập được thêm SKU đang bán vào giỏ riêng. | Gốc · YC-04, BR-002 | AT-03, AT-05 |
