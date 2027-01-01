@@ -142,7 +142,7 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/Credentials'
+              $ref: '#/components/schemas/RegistrationInput'
       responses:
         '201':
           description: Tự đăng ký tài khoản khách
@@ -1998,6 +1998,24 @@ components:
           type: string
           minLength: 1
           writeOnly: true
+    RegistrationInput:
+      type: object
+      additionalProperties: false
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          description: Dạng ten@tenmien.duoi, không có khoảng trắng bên trong, tối đa 254 ký tự sau khi bỏ khoảng
+            trắng hai đầu.
+        password:
+          type: string
+          minLength: 15
+          maxLength: 128
+          writeOnly: true
+          description: Đếm theo điểm mã Unicode, tính cả khoảng trắng. Giữ nguyên chuỗi.
     Account:
       type: object
       additionalProperties: false

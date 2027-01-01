@@ -15,7 +15,7 @@ Trong các ca tạo ticket, mặc định khách đã chọn các dòng nêu tro
 | AT-01 / UC-01 | Khách vãng lai mở danh sách và chi tiết, lọc theo môn Đá bóng | Xem được hàng đang bán, không yêu cầu đăng nhập chỉ để xem. Hàng ngừng bán không xuất hiện |
 | AT-02 / UC-01 | Riêng ca này, G42 giá 550.000 ₫ và đã được giữ hết. Mở mẫu nhiều size, thử mua trước khi chọn. Chọn G41 → G42 → G41 rồi mở K | Ban đầu chưa chọn size, chặn thêm giỏ và Mua ngay. Giá lần lượt 500.000 ₫ → 550.000 ₫ → 500.000 ₫. G42 không mua được, G41 vẫn mua được. K không yêu cầu size |
 | AT-03 / UC-02 | Chưa đăng nhập, bấm thêm giỏ hoặc gửi yêu cầu thêm trực tiếp | Mời đăng nhập, không thêm hàng và không có lượt giữ |
-| AT-04 / UC-02 | A tự đăng ký email và mật khẩu, thử đăng nhập sai rồi đăng nhập đúng từ trang G41 | Sai mật khẩu không mở phiên. Đăng nhập đúng bằng tài khoản vừa tạo nhận vai trò khách, có thể tiếp tục chọn hàng |
+| AT-04 / UC-02 | A tự đăng ký email và mật khẩu, thử đăng nhập sai rồi đăng nhập đúng từ trang G41 | Sai mật khẩu không mở phiên. Đăng nhập đúng bằng tài khoản vừa tạo nhận vai trò khách, trở về trang sản phẩm, chọn lại từ đầu và chưa thêm giỏ |
 | AT-05 / UC-03 | A thêm G41 hai lần, mỗi lần một đôi, rồi thêm G42 | Hai dòng, tổng ba đôi và 1.500.000 ₫. Tồn có thể bán của G41 vẫn là 5 và G42 vẫn là 1 |
 | AT-06 / UC-03 | A đổi số lượng sang 0, số âm, số lẻ hoặc quá tồn, rồi thử xóa bằng nút xóa | Không lưu số lượng sai. Xóa dòng thành công, tổng tính lại |
 | AT-07 / UC-04 | A tạo phiếu với 2 G41 và 1 K | Một phiếu chờ, tổng 1.020.000 ₫. Giữ 2 G41 và 1 K. Tồn hiện có không đổi, doanh số 0, giỏ đã đặt rỗng |
@@ -96,7 +96,7 @@ Các ca dưới đây dùng cùng dữ liệu đầu vào trừ khi nêu riêng.
 | AT-55 / UC-04 | Điện thoại chọn 3 G41. Máy tính giảm giỏ còn 1. Điện thoại gửi yêu cầu | Một phiếu 3 đôi, 1.500.000 ₫. Kho hiện có 5, giữ 3, có thể bán 2. Không còn dòng G41 trong giỏ |
 | AT-56 / UC-04 | Điện thoại chọn 3 G41. Máy tính xóa G41, thêm K. Điện thoại gửi rồi thử lại | Một phiếu 3 đôi, giữ đúng 3. Không tạo lại dòng G41. K vẫn trong giỏ, không bị giữ |
 | AT-57 / UC-04 | Điện thoại chọn 3 G41, máy tính giảm còn 1. Khách khác đã giữ 3 trong 5 đôi. Điện thoại gửi | Chỉ còn 2 có thể bán. Báo thiếu, không đặt thay bằng 1 hay 2. Giỏ còn 1, phần giữ của khách khác không đổi |
-| AT-58 / UC-02 | Đăng ký lại lần lượt bằng đúng email của khách và admin đã có | Không tạo tài khoản mới, không thay đổi thông tin hay vai trò tài khoản gốc |
+| AT-58 / UC-02 | Đăng ký lại lần lượt bằng email khách và admin đã có, thử cả khác hoa thường và khoảng trắng hai đầu | Không tạo tài khoản mới, không thay đổi thông tin hay vai trò tài khoản gốc |
 | AT-59 / UC-03 | Kho còn 5 G41, giỏ đã có 3. Thử thêm 3 rồi thử thêm 2 | Lần đầu bị chặn, giữ 3. Lần sau giỏ có 5. Kho chưa giữ đôi nào |
 | AT-60 / UC-08 | Dùng giờ Việt Nam. Xác nhận ba phiếu mỗi phiếu 1 G41 vào 23:59 ngày 1, 00:00 và 23:59 ngày 2, thêm một phiếu 1 G41 lúc 00:00 ngày 3. Lọc riêng ngày 2 | Báo cáo ngày 2 chỉ có 2 phiếu, 2 đơn vị, 1.000.000 ₫. Không tính hai phiếu ngoài ngày |
 

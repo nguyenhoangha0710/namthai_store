@@ -8,14 +8,18 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "npm run build && node dist/main.js",
     "test": "npm run build && node --test \"test/**/*.test.mjs\"",
-    "test:feature": "tsc -p tsconfig.json --noCheck && node scripts/test-feature.mjs"
+    "test:feature": "tsc -p tsconfig.json --noCheck && node scripts/test-feature.mjs",
+    "migration:run": "npm run build && typeorm migration:run -d dist/database/data-source.js",
+    "migration:revert": "npm run build && typeorm migration:revert -d dist/database/data-source.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.0",
     "@nestjs/core": "^12.0.0",
     "@nestjs/platform-express": "^12.0.0",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.0"
+    "rxjs": "^7.8.0",
+    "typeorm": "^1.1.4"
   },
   "devDependencies": {
     "@types/node": "^26.0.0",

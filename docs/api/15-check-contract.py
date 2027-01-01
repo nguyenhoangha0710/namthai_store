@@ -146,6 +146,11 @@ assert media("login",200)["example"]["accessToken"] != media("refreshSession",20
 assert response("login",200)["headers"]["Set-Cookie"]["example"].split(";")[0] != response("refreshSession",200)["headers"]["Set-Cookie"]["example"].split(";")[0]
 assert response("getMe", 401)["headers"]["WWW-Authenticate"]["example"].startswith("Bearer")
 reject(body("login")["schema"], dict(email="a@example.test", password="sample", role="ADMIN"))
+signup = body("register")["schema"]
+for size in (15, 128):
+    validate_schema(signup).validate(dict(email="a@example.test", password="😀" * size))
+for size in (14, 129):
+    reject(signup, dict(email="a@example.test", password="😀" * size))
 assert api["x-websocket"]["x-role"] == "PUBLIC" and api["x-websocket"]["x-origin"]
 
 cancel = ops["cancelTicket"]
@@ -189,7 +194,7 @@ price = {r["skuId"]: r["currentPrice"] for r in change["changes"]}
 assert sum(r["quantity"] * price.get(r["skuId"], r["expectedPrice"]) for r in cart["items"]) == change["newTotalVnd"]
 
 for name, value in [
-    ("register", dict(email="a@example.test", password="sample", role="ADMIN")),
+    ("register", dict(email="a@example.test", password="sample-password-1", role="ADMIN")),
     ("setCartItem", dict(quantity=0)), ("addCartItem", dict(skuId=42, quantityToAdd=-1)),
     ("rejectTicket", dict(reason="   ")), ("adjustInventory", dict(delta=1, reason="  ")),
     ("adjustInventory", dict(delta=0, reason="check")), ("updateSku", dict(onHand=1)),

@@ -1,6 +1,6 @@
 # Nam Thái Store
 
-Website bán đồ thể thao với một kho và quy trình mua hàng mô phỏng. Hiện có khung NestJS, `GET /health` và quy tắc thời hạn phiên. API đăng nhập, PostgreSQL và giao diện chưa được tích hợp.
+Website bán đồ thể thao với một kho và quy trình mua hàng mô phỏng. Hiện có khung NestJS, `GET /health`, API đăng ký tài khoản khách lưu vào PostgreSQL và quy tắc thời hạn phiên. API đăng nhập và giao diện chưa được tích hợp.
 
 **[Mục lục tài liệu](docs/README.md)** · [SRS 1.1](docs/requirements/05-srs.md) · [Đặc tả Identity](specs/identity/MODULE.md) · [OpenAPI](docs/api/15-tickets.openapi.yaml) · [Quy ước cho AI](AGENTS.md)
 
@@ -16,6 +16,17 @@ npm run start:api
 
 Mở [GET /health](http://127.0.0.1:3000/health), mong đợi `{"status":"ok"}`. Dừng bằng Ctrl+C. Xem [hướng dẫn khởi chạy](docs/learning/25-project-initialization.md) nếu cần kiểm tra môi trường.
 
+Đăng ký tài khoản cần PostgreSQL. Tạo sẵn hai database trống `nt_store` và `nt_store_test`, rồi đặt biến môi trường trong terminal. Không đưa mật khẩu vào Git. Mật khẩu có ký tự đặc biệt phải được mã hóa dạng URL.
+
+```powershell
+$env:NT_DATABASE_URL = 'postgres://<user>:<mật khẩu>@127.0.0.1:5432/nt_store'
+$env:NT_WEB_ORIGIN = 'http://localhost:5173'
+npm run migration:run --workspace=@nt/api
+npm run start:api
+```
+
+`NT_WEB_ORIGIN` là địa chỉ web được phép gửi lệnh ghi. Thiếu biến này thì mọi lệnh ghi bị trả 403. Thiếu `NT_DATABASE_URL` thì API vẫn chạy, riêng đăng ký trả 503.
+
 ## Khi làm một tính năng
 
 Đọc [SPEC chung](specs/SPEC.md) → [Identity](specs/identity/MODULE.md) → đúng tính năng, chẳng hạn [IDN-05 · Hiệu lực phiên](specs/identity/IDN-05-session.md) hoặc [IDN-01 · Đăng ký](specs/identity/IDN-01-register.md). Mở tài liệu chi tiết theo mã tham chiếu khi cần.
@@ -29,6 +40,6 @@ Mở [GET /health](http://127.0.0.1:3000/health), mong đợi `{"status":"ok"}`.
 
 ## Kiểm tra và review
 
-Chạy riêng test phiên bằng `npm run test:feature --workspace=@nt/api -- identity-session`. Chạy `npm run check` để kiểm tra định dạng, lint, kiểu, build và test các workspace.
+Chạy riêng test phiên bằng `npm run test:feature --workspace=@nt/api -- identity-session`. Chạy `npm run check` để kiểm tra định dạng, lint, kiểu, build và test các workspace. Đặt `NT_TEST_DATABASE_URL` trỏ vào `nt_store_test` để chạy cả test PostgreSQL, nếu thiếu thì nhóm test này bị bỏ qua.
 
 Khi push nhánh `feat/<tên>` hoặc `feature/<tên>` chưa có PR, [Feature units](.github/workflows/feature-unit.yml) chọn test theo tên nhánh. Khi mở hoặc cập nhật PR vào main, [NT Store CI](.github/workflows/ci.yml) chạy thêm kiểm tra hợp đồng và các bài thực hành. Xem [hướng dẫn CI](docs/learning/26-github-actions.md) và [mẫu PR](.github/pull_request_template.md). Chủ dự án review trước khi merge. Chưa thiết lập deploy.

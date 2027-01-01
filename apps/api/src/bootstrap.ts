@@ -1,9 +1,21 @@
 import 'reflect-metadata';
-import { NestFactory } from '@nestjs/core';
+import { HttpAdapterHost, NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
+import { ContractErrorFilter } from './http/contract-error.filter';
+import { parseWebOrigin, requireJsonBody, writeGuard } from './http/request-checks';
 
-export function createApp() {
-  return NestFactory.create(AppModule, { abortOnError: false });
+export async function createApp() {
+  const webOrigin = parseWebOrigin(process.env.NT_WEB_ORIGIN);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    abortOnError: false,
+    bodyParser: false,
+  });
+  // The order is part of the contract. Origin first, then media type, then JSON syntax.
+  app.use(writeGuard(webOrigin), requireJsonBody);
+  app.useBodyParser('json', { strict: false });
+  app.useGlobalFilters(new ContractErrorFilter(app.get(HttpAdapterHost).httpAdapter));
+  return app;
 }
 
 export function parsePort(value: string | undefined): number {

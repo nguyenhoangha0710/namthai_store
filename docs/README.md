@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | Toàn cửa hàng | [SRS 1.1](requirements/05-srs.md) · [Nghiệm thu](requirements/04-kiem-thu-nghiem-thu.md) | Căn cứ nghiệp vụ. Mục tiêu thời gian NFR-06 còn tham khảo |
 | Sáu module | [Design Requirements](architecture/design-requirements.md) | Bản nháp v0.1, quyết định và câu hỏi mở ở mục 10 |
-| Identity | [Module Specification](../specs/identity/MODULE.md) · [Chính sách xác thực](adr/adr-006-authentication-authorization.md) | [Đăng ký](../specs/identity/IDN-01-register.md) đang review. [Phiên](../specs/identity/IDN-05-session.md) có [test quy tắc thời hạn](../apps/api/test/unit/identity-session/session-policy.test.mjs) |
+| Identity | [Module Specification](../specs/identity/MODULE.md) · [Chính sách xác thực](adr/adr-006-authentication-authorization.md) | [Đăng ký](../specs/identity/IDN-01-register.md) và [cấp admin](../specs/identity/IDN-07-bootstrap-admin.md) dùng PostgreSQL. [Phiên](../specs/identity/IDN-05-session.md) có [test quy tắc thời hạn](../apps/api/test/unit/identity-session/session-policy.test.mjs) |
 | Catalog | [UC-01 · Tìm và chọn SKU](../specs/catalog/CAT-04-search-product.md) | Đã chốt hành vi chọn size, [wireframe](learning/20-uc01-feature-spec.md) còn là đề xuất |
 | API | [OpenAPI và WebSocket](api/15-tickets.openapi.yaml) · [15 · Cách đọc hợp đồng](api/15-api-design-contract.md) | Bản 0.4.0-review. [Script kiểm tra](api/15-check-contract.py) chỉ kiểm tra tĩnh |
 

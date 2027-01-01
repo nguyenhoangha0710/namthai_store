@@ -79,7 +79,7 @@ Tài khoản admin đầu tiên được tạo sẵn khi khởi tạo cửa hàn
 
 Khách tự đăng ký bằng email và mật khẩu, sau đó đăng nhập bằng tài khoản vừa tạo (QD-06). Mỗi tài khoản có đúng một vai trò. Đăng ký công khai chỉ cấp vai trò khách. Tài khoản admin không được dùng giỏ hoặc tạo phiếu mua. Từ chối đăng ký trùng email, không thay đổi tài khoản đã tồn tại (QD-23).
 
-Khách vãng lai nhấn thêm giỏ sẽ được mời đăng nhập. Đề xuất giữ lại trang và lựa chọn trước đó để khách xác nhận thêm sau khi đăng nhập. Đăng nhập lỗi hoặc hủy giữa chừng không tạo giỏ có hàng, ticket hay lượt giữ hàng. Đăng xuất xong không xem được giỏ hoặc ticket cá nhân trên thiết bị bằng phiên cũ.
+Khách vãng lai nhấn thêm giỏ sẽ được mời đăng nhập. Sau đăng nhập, trở lại trang sản phẩm và chọn lại từ đầu, không tự thêm giỏ. Đăng nhập lỗi hoặc hủy giữa chừng không tạo giỏ có hàng, ticket hay lượt giữ hàng. Đăng xuất xong không xem được giỏ hoặc ticket cá nhân trên thiết bị bằng phiên cũ.
 
 ### UC-03 · Quản lý giỏ — YC-04, QD-01, QD-03, QD-14, QD-15
 

@@ -1,6 +1,6 @@
 # NT Store · Quy tắc chung khi code
 
-**Cấp 1 · v0.1 · Chờ review**. Tóm lược quyết định hiện hành của bản học. Đọc tiếp MODULE của đúng module và một file tính năng. Các liên kết nguồn dùng để tra cứu có chọn lọc.
+**Cấp 1 · v1.0 · Đã review quy tắc chung**. Tóm lược quyết định hiện hành của bản học. Đọc tiếp MODULE của đúng module và một file tính năng. Các liên kết nguồn dùng để tra cứu có chọn lọc.
 
 ## 1. Phạm vi và ranh giới
 
@@ -37,14 +37,14 @@ Trong `apps/api/src/modules/<module>/`, tạo phần cần dùng. Ca sử dụng
 
 ## 4. Hoàn thành và kiểm chứng
 
-Viết test theo hành vi. Unit test Domain và Application bằng dữ liệu cố định hoặc cổng giả. Dùng PostgreSQL thử cho ràng buộc, migration, giao dịch và cạnh tranh. Kiểm tra HTTP thật cho guard và hợp đồng. Kiểm tra tích hợp hoặc E2E cho luồng xuyên module. Báo rõ phần chưa chạy.
+Viết test theo hành vi. Unit test Domain và Application bằng dữ liệu cố định hoặc cổng giả. Dùng PostgreSQL thử cho ràng buộc, migration, giao dịch và cạnh tranh. Kiểm tra HTTP thật cho guard và hợp đồng. Kiểm tra tích hợp hoặc E2E cho luồng xuyên module. Báo rõ phần chưa chạy. Module có thể phát triển và kiểm thử riêng qua cổng công khai. Các module vẫn cùng triển khai trong một API.
 
 Từ gốc repo dùng Node 26, npm 11. Cài sạch bằng `npm ci`. Chọn kiểm tra theo thay đổi.
 
 | Phạm vi | Cách kiểm tra |
 | --- | --- |
 | Một tính năng | Nhánh `feat/<slug>` hoặc `feature/<slug>` dùng chữ thường, số và gạch ngang. Test ở `apps/api/test/unit/<slug>/**/*.test.mjs`. Chạy `npm run test:feature --workspace=@nt/api -- <slug>`. Giữ test HTTP và tích hợp ngoài test/unit |
-| Backend | `npm run check` kiểm tra định dạng, lint, kiểu, build và test workspace. Riêng API dùng `npm run test --workspace=@nt/api` |
+| Backend | `npm run check` kiểm tra định dạng, lint, kiểu, build và test workspace. Riêng API dùng `npm run test --workspace=@nt/api`. Cần `NT_TEST_DATABASE_URL` trỏ vào PostgreSQL thử để chạy tích hợp, nếu thiếu thì test PostgreSQL bị bỏ qua |
 | Hợp đồng | `python docs/api/15-check-contract.py` kiểm tra tĩnh, cần PyYAML và jsonschema |
 | Workflow, lab hoặc tài liệu | Xem [lệnh lab](../docs/README.md), [CI](../.github/workflows/ci.yml) và [bài 26](../docs/learning/26-github-actions.md) khi liên quan. Giữ tên NT Store CI. Kiểm tra đường dẫn, ví dụ lệnh và diff |
 

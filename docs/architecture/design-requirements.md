@@ -142,8 +142,8 @@ Xem [luồng tuần tự và vòng đời](12-sequence-state-machine.md). Orders
 | --- | --- | --- |
 | RV-01 | Đã chốt ở bài 27 | Kho mô phỏng, admin quản lý nhập xuất thủ công, không có quy trình kiểm kê. Giữ điều kiện BR-017 và trừ kho khi xác nhận. Xem mục 5. |
 | RV-02 | Đã chốt ở bài 27 | Mẫu nhiều size chờ khách chọn. Size hết hàng xem giá được, không mua được. Xem DR-CAT-UI-01.02 và DR-CAT-UI-01.03. |
-| Q-01 | Mở · Identity | Email khác hoa thường hoặc khoảng trắng có trùng không? Chốt cách tạo email_key và chính sách mật khẩu trước task đăng ký. Schema Credentials hiện chỉ mô tả đầu vào dùng chung. |
-| Q-02 | Mở · Identity | Chốt danh sách thao tác chủ động được gia hạn mốc nhàn rỗi admin và tuổi thọ JWT. Không thay hạn phiên hoặc tính tải nền thành hoạt động. |
+| Q-01 | Đã chốt · Identity | Theo [IDN-Q1, Q2](../../specs/identity/MODULE.md), chuẩn hóa email và dùng RegistrationInput cho mật khẩu mới. |
+| Q-02 | Đã chốt · Identity | IDN-Q3 giới hạn JWT 10 phút, tính thao tác xem và ghi chủ động được phép. Q4–Q6 của Identity được ghi riêng trong MODULE. |
 | Q-03 | Mở · Catalog | Trước khi chọn size hiển thị giá nào? Khi đổi màu khiến size cũ không tồn tại, giao diện yêu cầu chọn lại ra sao? Xem [bản nháp UC-01](../learning/20-uc01-feature-spec.md). |
 | Q-04 | Mở · Inventory | Chốt bố cục nút nhập và xuất, cách hiển thị kết quả chưa rõ và đối soát sau mất mạng khi thiết kế UI. Hợp đồng hiện dùng delta có dấu. |
 | Q-05 | Mở · Orders | Khi tải lại toàn trang lúc chưa rõ kết quả, có khôi phục được khóa và nội dung lần đặt không? ADR-008 mới đảm bảo trong phiên ứng dụng đang chạy. |

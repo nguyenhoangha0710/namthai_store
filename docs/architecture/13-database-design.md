@@ -110,7 +110,7 @@ Dùng tên giống [schema thực hành](../labs/13-schema-lab.sql). Các bảng
 
 | Module | Bảng | Một dòng đại diện cho | Khóa và điều kiện quan trọng |
 | --- | --- | --- | --- |
-| Identity | accounts | Một tài khoản khách hoặc admin | PK id, email_key duy nhất, password_hash, đúng một role. Quy tắc chuẩn hóa email cần chốt khi làm xác thực |
+| Identity | accounts | Một tài khoản khách hoặc admin | PK id, email_key duy nhất, password_hash, đúng một role. Lưu email đã trim, email_key viết thường toàn bộ, giữ dấu chấm và +tag |
 | Identity | sessions | Một phiên của tài khoản | PK id, FK account_id, thời điểm tạo, hết hạn và thu hồi. Đăng xuất chặn phiên cũ, không xóa giỏ. Thêm sid duy nhất cho JWT và last_activity_at cho admin. ID nội bộ không dùng làm cookie |
 | Identity | refresh_tokens | Một lần cấp refresh token thuộc một phiên | PK id, FK session_id, token_hash duy nhất, issued_at, consumed_at. Chỉ một mã chưa tiêu thụ mỗi phiên. Tra cả trạng thái phiên để vô hiệu ngay sau logout. Không lưu token thô |
 | Catalog | categories | Một loại hàng trong cây | PK id, parent_id trỏ đến loại cha hoặc NULL ở gốc. Chặn tự làm cha và kiểm tra chu trình nhiều cấp khi đổi nhánh |
