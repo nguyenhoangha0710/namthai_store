@@ -5,10 +5,16 @@ import {
   Injectable,
 } from '@nestjs/common';
 import type { IncomingMessage } from 'node:http';
-import { adminRequired, unauthenticated, unavailable } from '../../../http/api-error';
+import {
+  adminRequired,
+  customerRequired,
+  unauthenticated,
+  unavailable,
+} from '../../../http/api-error';
 import { Authenticate, type Identity } from '../application/authenticate';
 import { ServiceUnavailableError } from '../../../shared/service-unavailable';
 import { AdminRequiredError } from '../application/authorize-admin';
+import { CustomerRequiredError } from '../application/authorize-customer';
 import { SessionRejectedError } from '../application/session-rejected';
 
 const BEARER = /^Bearer +([A-Za-z0-9._~+/-]+=*)$/i;
@@ -39,6 +45,7 @@ export async function admit(
   } catch (error) {
     if (error instanceof SessionRejectedError) throw unauthenticated('Bearer');
     if (error instanceof AdminRequiredError) throw adminRequired();
+    if (error instanceof CustomerRequiredError) throw customerRequired();
     if (error instanceof ServiceUnavailableError) throw unavailable();
     throw error;
   }

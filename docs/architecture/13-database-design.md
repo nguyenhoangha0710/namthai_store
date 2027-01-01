@@ -121,7 +121,7 @@ Dùng tên giống [schema thực hành](../labs/13-schema-lab.sql). Các bảng
 | Catalog | product_images | Một ảnh của mẫu, có thể dành cho một SKU | PK id, FK product_id, sku_id tùy chọn. FK ghép (product_id, sku_id) buộc đúng mẫu. Vị trí duy nhất trong mẫu |
 | Catalog | sku_codes | Một mã đã cấp | PK code, FK sku_id, valid_from, valid_to. Tối đa một mã đang hiệu lực cho mỗi SKU. Mã cũ không được dùng lại |
 | Cart | carts | Giỏ lưu theo tài khoản khách | PK và FK customer_id. Khởi tạo khi cần, mỗi khách tối đa một giỏ |
-| Cart | cart_items | Số lượng hiện tại của một SKU trong giỏ | PK (customer_id, sku_id), qty nguyên dương. Cộng dồn cùng SKU, không giữ kho |
+| Cart | cart_items | Số lượng hiện tại của một SKU trong giỏ | PK (customer_id, sku_id), qty nguyên dương, added_at để giữ thứ tự thêm. Cộng dồn cùng SKU, không giữ kho |
 | Orders | tickets | Một phiếu đã tạo | PK id, FK customer_id → accounts.id, request_key, purchase_source (CART hoặc BUY_NOW), UQ (customer_id, request_key), status, created_at, closed_at. Chỉ đóng khi kết thúc |
 | Orders | ticket_items | Một biến thể và bản chụp trên phiếu | PK (ticket_id, sku_id), qty, unit_price_vnd, name_at_sale, code_at_sale, color_at_sale, size_at_sale |
 | Orders | ticket_events | Một sự kiện tạo hoặc xử lý phiếu | PK id, FK ticket_id và actor_id, kind, occurred_at, reason. Từ chối bắt buộc có lý do |

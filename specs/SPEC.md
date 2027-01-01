@@ -13,7 +13,7 @@ Một backend NestJS + TypeScript theo Modular Monolith. PostgreSQL dùng chung.
 | [Identity](identity/MODULE.md) · IDN | Tài khoản, xác thực, phiên và vai trò | Không gọi module nghiệp vụ khác |
 | [Catalog](catalog/MODULE.md) · CAT | Sản phẩm, SKU, lịch sử mã, giá, trạng thái bán | Không gọi module nghiệp vụ khác |
 | [Inventory](inventory/MODULE.md) · INV | Số dư, giữ hàng, biến động kho | Không gọi module nghiệp vụ khác |
-| Cart · CART | Giỏ tài khoản và số lượng từng SKU | Không gọi module nghiệp vụ khác |
+| [Cart](cart/MODULE.md) · CART | Giỏ tài khoản và số lượng từng SKU | Không gọi module nghiệp vụ khác |
 | Orders · ORD | Lần đặt, ticket, dòng chụp, chủ và trạng thái | Catalog, Cart, Inventory |
 | Reporting · RPT | Báo cáo từ phiếu hoàn tất | Cổng đọc của Orders |
 

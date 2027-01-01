@@ -17,8 +17,8 @@ export async function createApp() {
     abortOnError: false,
     bodyParser: false,
   });
-  // First, so that refused admin requests are not cached either.
-  app.use('/api/v1/admin', noStore);
+  // First, so that refused requests are not cached either.
+  app.use(['/api/v1/admin', '/api/v1/cart'], noStore);
   // The order is part of the contract. Origin first, then body presence, media type and JSON syntax.
   app.use(writeGuard(webOrigin));
   app.use('/api/v1/sessions/refresh', forbidBody);
