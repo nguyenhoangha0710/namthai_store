@@ -49,19 +49,19 @@ jobs:
         run: python -m pip install --disable-pip-version-check -r .github/requirements-ci.txt
 
       - name: Validate OpenAPI examples and negative cases
-        run: python docs/15-check-contract.py
+        run: python docs/api/15-check-contract.py
 
       - name: Check formatting, lint, types, build and workspace tests
         run: npm run check
 
       - name: Test cart selection and checkout model
-        run: node --test docs/19-cart-state.test.mts
+        run: node --test docs/labs/19-cart-state.test.mts
 
       - name: Check the SQLite index lab
-        run: python docs/14-index-lab.py
+        run: python docs/labs/14-index-lab.py
 
       - name: Check the offline workspace lab
-        run: python docs/22-workspace-lab.py
+        run: python docs/labs/22-workspace-lab.py
 
       - name: Detect changes to tracked files during verification
         run: git diff --exit-code HEAD --

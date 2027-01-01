@@ -4,7 +4,7 @@
 
 **Phạm vi** UC-02 và điểm giao với các luồng mua, quản trị · **Người duyệt** Chủ dự án NT Store
 
-[Bài 28](../../docs/28-module-specification.md) · [Mẫu chung](../templates/module-spec.template.md) · [SRS 1.1](../../docs/05-srs.md) · [DR v0.1](../00-common/design-requirements.md) · [OpenAPI 0.4.0-review](../../docs/15-tickets.openapi.yaml) · [Ca nghiệm thu](../../docs/04-kiem-thu-nghiem-thu.md)
+[Bài 28](../../docs/learning/28-module-specification.md) · [Mẫu chung](../templates/module-spec.template.md) · [SRS 1.1](../../docs/requirements/05-srs.md) · [DR v0.1](../00-common/design-requirements.md) · [OpenAPI 0.4.0-review](../../docs/api/15-tickets.openapi.yaml) · [Ca nghiệm thu](../../docs/requirements/04-kiem-thu-nghiem-thu.md)
 
 ## 1. Mục tiêu và phạm vi
 
@@ -23,10 +23,10 @@ Chưa có yêu cầu cho đăng nhập mạng xã hội, OTP, xác minh email, q
 
 | Nguồn và trạng thái | Mã hoặc liên kết | Quyết định ảnh hưởng tới module |
 | --- | --- | --- |
-| SRS 1.1 và [UC-02](../../docs/02-ca-su-dung.md) | BR-002, BR-012, BR-020, BR-021, BR-026, FR-04, FR-07, FR-27, FR-34, FR-37, NFR-05 | Email và mật khẩu, một vai trò, admin khởi tạo riêng, giới hạn phiên, ngăn truy cập trái quyền |
-| ADR đã duyệt | [ADR-002](../../docs/adr-002-module-boundaries.md), [ADR-003](../../docs/adr-003-to-chuc-ma-nguon.md), [ADR-007](../../docs/adr-007-typeorm.md) | Identity không gọi module nghiệp vụ khác. Domain độc lập NestJS và TypeORM. PostgreSQL và migration ở Infrastructure |
-| Chính sách phiên | [ADR-006](../../docs/adr-006-authentication-authorization.md), [ADR-008](../../docs/adr-008-frontend.md) | JWT gắn phiên có thể thu hồi, cookie refresh, tách cache theo tài khoản. Các đề xuất về thời lượng JWT và cách ghi nhận hoạt động xem mục 8 |
-| Thiết kế đang review | DR-IDN tại mục 3 của DR, DR-API-01.01, DR-NFR-05.01 và [mô hình dữ liệu](../../docs/13-database-design.md) | Chi tiết thiết kế ở mục 3–6 bên dưới. Mô hình logic chưa phải migration đã chạy |
+| SRS 1.1 và [UC-02](../../docs/requirements/02-ca-su-dung.md) | BR-002, BR-012, BR-020, BR-021, BR-026, FR-04, FR-07, FR-27, FR-34, FR-37, NFR-05 | Email và mật khẩu, một vai trò, admin khởi tạo riêng, giới hạn phiên, ngăn truy cập trái quyền |
+| ADR đã duyệt | [ADR-002](../../docs/adr/adr-002-module-boundaries.md), [ADR-003](../../docs/adr/adr-003-to-chuc-ma-nguon.md), [ADR-007](../../docs/adr/adr-007-typeorm.md) | Identity không gọi module nghiệp vụ khác. Domain độc lập NestJS và TypeORM. PostgreSQL và migration ở Infrastructure |
+| Chính sách phiên | [ADR-006](../../docs/adr/adr-006-authentication-authorization.md), [ADR-008](../../docs/adr/adr-008-frontend.md) | JWT gắn phiên có thể thu hồi, cookie refresh, tách cache theo tài khoản. Các đề xuất về thời lượng JWT và cách ghi nhận hoạt động xem mục 8 |
+| Thiết kế đang review | DR-IDN tại mục 3 của DR, DR-API-01.01, DR-NFR-05.01 và [mô hình dữ liệu](../../docs/architecture/13-database-design.md) | Chi tiết thiết kế ở mục 3–6 bên dưới. Mô hình logic chưa phải migration đã chạy |
 | Hợp đồng đang review | OpenAPI, nhóm Identity, UC-02 | Nguồn tên trường, phương thức, đường dẫn, schema, header và lỗi. Nếu thay đổi giao tiếp, cập nhật hợp đồng và ví dụ cùng lúc |
 | Nghiệm thu dự kiến | AT-03, AT-04, AT-26, AT-37, AT-38, AT-49, AT-58, AT-63, AT-73 đến AT-78 | Dùng khách A, B, admin và hai phiên độc lập. Kiểm thử liên module ở mục 7 |
 
@@ -101,7 +101,7 @@ Kiểm tra hạn trước khi cập nhật hoạt động. Refresh và tải n�
 2. Identity tra theo hash, khóa phiên và đọc lại trạng thái trong giao dịch. Token lạ không được làm mất phiên khác. Từ chối phiên hết hạn hoặc đã thu hồi.
 3. Nếu refresh hợp lệ, tiêu thụ mã cũ, ghi hash mới và chỉ cấp credential sau commit. Nếu phát hiện dùng lại mã đã tiêu thụ, thu hồi đúng phiên rồi trả 401.
 4. Logout tuần tự hóa trên cùng phiên và vô hiệu hóa mọi refresh token của phiên đó trước khi báo 204. Dù lệnh nào chạy trước, kết thúc cuộc đua không còn credential sử dụng được của phiên đã logout. Phiên khác vẫn hoạt động.
-5. Sau khi mất phản hồi refresh, việc gửi lại mã cũ có thể buộc đăng nhập lại. Web không lặp refresh vô hạn hoặc tự phát lại lệnh cộng giỏ và điều chỉnh tồn. Việc thử lại lần mua chưa rõ kết quả theo [ADR-004](../../docs/adr-004-transaction-concurrency-idempotency.md).
+5. Sau khi mất phản hồi refresh, việc gửi lại mã cũ có thể buộc đăng nhập lại. Web không lặp refresh vô hạn hoặc tự phát lại lệnh cộng giỏ và điều chỉnh tồn. Việc thử lại lần mua chưa rõ kết quả theo [ADR-004](../../docs/adr/adr-004-transaction-concurrency-idempotency.md).
 
 **NFR-05** · Kiểm tra bằng API trực tiếp và qua web. Mỗi trường hợp trái quyền phải chặn đọc và ghi trái phép. Không ghi mật khẩu, token hay cookie vào log, URL hoặc bằng chứng test. Kiểm tra với dữ liệu giả, thời gian điều khiển được và hai phiên độc lập.
 
