@@ -6,6 +6,7 @@ import { StockModule } from './application/stock/stock.module';
 import { HealthController } from './health.controller';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { IdentityModule } from './modules/identity/identity.module';
+import { ReportingModule } from './modules/reporting/reporting.module';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { IdentityModule } from './modules/identity/identity.module';
     StockModule,
     ShoppingModule,
     OrderingModule,
+    ReportingModule,
   ],
   controllers: [HealthController],
 })
