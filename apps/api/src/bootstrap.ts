@@ -3,7 +3,7 @@ import { HttpAdapterHost, NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { ContractErrorFilter } from './http/contract-error.filter';
-import { parseWebOrigin, requireJsonBody, writeGuard } from './http/request-checks';
+import { forbidBody, parseWebOrigin, requireJsonBody, writeGuard } from './http/request-checks';
 
 export async function createApp() {
   const webOrigin = parseWebOrigin(process.env.NT_WEB_ORIGIN);
@@ -11,8 +11,11 @@ export async function createApp() {
     abortOnError: false,
     bodyParser: false,
   });
-  // The order is part of the contract. Origin first, then media type, then JSON syntax.
-  app.use(writeGuard(webOrigin), requireJsonBody);
+  // The order is part of the contract. Origin first, then body presence, media type and JSON syntax.
+  app.use(writeGuard(webOrigin));
+  app.use('/api/v1/sessions/refresh', forbidBody);
+  app.use('/api/v1/sessions/current', forbidBody);
+  app.use(requireJsonBody);
   app.useBodyParser('json', { strict: false });
   app.useGlobalFilters(new ContractErrorFilter(app.get(HttpAdapterHost).httpAdapter));
   return app;

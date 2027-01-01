@@ -7,7 +7,11 @@ import { ApiError, badRequest } from './api-error';
 @Catch()
 export class ContractErrorFilter extends BaseExceptionFilter {
   override catch(error: unknown, host: ArgumentsHost): void {
-    if (error instanceof ApiError) return super.catch(error, host);
+    if (error instanceof ApiError) {
+      const response = host.switchToHttp().getResponse<ServerResponse>();
+      for (const [name, value] of Object.entries(error.headers)) response.setHeader(name, value);
+      return super.catch(error, host);
+    }
     switch (statusOf(error)) {
       case 400:
       case 413:

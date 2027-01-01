@@ -1,4 +1,4 @@
-import { assertValidRegistration, createCustomer } from '../domain/account';
+import { assertValidRegistration, createAccount } from '../domain/account';
 import type { AccountRepository } from './ports/account-repository';
 import type { PasswordHasher } from './ports/password-hasher';
 
@@ -16,8 +16,8 @@ export class RegisterCustomer {
 
   async execute(email: string, password: string): Promise<RegisteredCustomer> {
     assertValidRegistration(email, password);
-    const customer = createCustomer(email, await this.hasher.hash(password));
+    const customer = createAccount(email, await this.hasher.hash(password), 'CUSTOMER');
     const accountId = await this.accounts.add(customer);
-    return { accountId, email: customer.email, role: customer.role };
+    return { accountId, email: customer.email, role: 'CUSTOMER' };
   }
 }

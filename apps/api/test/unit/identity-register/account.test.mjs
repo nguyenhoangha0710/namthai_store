@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   assertValidRegistration,
-  createCustomer,
+  createAccount,
   toEmailKey,
 } from '../../../dist/modules/identity/domain/account.js';
 
@@ -17,7 +17,7 @@ test('IDN-Q1: the key ignores case and outer spaces but keeps dots and +tag', ()
 });
 
 test('AT-04: a new account is a CUSTOMER and keeps the letter case of its email', () => {
-  assert.deepEqual(createCustomer(' Nam@Example.com ', 'hash'), {
+  assert.deepEqual(createAccount(' Nam@Example.com ', 'hash', 'CUSTOMER'), {
     email: 'Nam@Example.com',
     emailKey: 'nam@example.com',
     passwordHash: 'hash',

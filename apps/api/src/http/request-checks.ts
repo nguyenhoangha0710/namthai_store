@@ -1,6 +1,6 @@
 import { UnsupportedMediaTypeException } from '@nestjs/common';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { csrfRejected } from './api-error';
+import { badRequest, csrfRejected } from './api-error';
 
 type Next = (error?: unknown) => void;
 
@@ -24,14 +24,22 @@ export function writeGuard(webOrigin: string | undefined) {
   };
 }
 
+// For the operations the contract marks with x-forbid-body.
+export function forbidBody(request: IncomingMessage, _response: ServerResponse, next: Next): void {
+  next(hasBody(request) ? badRequest() : undefined);
+}
+
 export function requireJsonBody(
   request: IncomingMessage,
   _response: ServerResponse,
   next: Next,
 ): void {
-  const { 'content-length': length, 'transfer-encoding': encoding } = request.headers;
-  const hasBody = encoding !== undefined || Number(length ?? 0) > 0;
   const mediaType = request.headers['content-type']?.split(';')[0]?.trim().toLowerCase();
-  const supported = !hasBody || mediaType === 'application/json';
+  const supported = !hasBody(request) || mediaType === 'application/json';
   next(supported ? undefined : new UnsupportedMediaTypeException());
+}
+
+function hasBody(request: IncomingMessage): boolean {
+  const { 'content-length': length, 'transfer-encoding': encoding } = request.headers;
+  return encoding !== undefined || Number(length ?? 0) > 0;
 }

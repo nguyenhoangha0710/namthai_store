@@ -1,6 +1,6 @@
 # Nam Thái Store
 
-Website bán đồ thể thao với một kho và quy trình mua hàng mô phỏng. Hiện có khung NestJS, `GET /health`, API đăng ký tài khoản khách lưu vào PostgreSQL và quy tắc thời hạn phiên. API đăng nhập và giao diện chưa được tích hợp.
+Website bán đồ thể thao với một kho và quy trình mua hàng mô phỏng. Hiện có khung NestJS, `GET /health`, API đăng ký, đăng nhập, làm mới phiên, đăng xuất và xem tài khoản hiện tại, cùng lệnh tạo admin đầu tiên. Dữ liệu lưu trong PostgreSQL. Chưa có giao diện.
 
 **[Mục lục tài liệu](docs/README.md)** · [SRS 1.1](docs/requirements/05-srs.md) · [Đặc tả Identity](specs/identity/MODULE.md) · [OpenAPI](docs/api/15-tickets.openapi.yaml) · [Quy ước cho AI](AGENTS.md)
 
@@ -16,16 +16,26 @@ npm run start:api
 
 Mở [GET /health](http://127.0.0.1:3000/health), mong đợi `{"status":"ok"}`. Dừng bằng Ctrl+C. Xem [hướng dẫn khởi chạy](docs/learning/25-project-initialization.md) nếu cần kiểm tra môi trường.
 
-Đăng ký tài khoản cần PostgreSQL. Tạo sẵn hai database trống `nt_store` và `nt_store_test`, rồi đặt biến môi trường trong terminal. Không đưa mật khẩu vào Git. Mật khẩu có ký tự đặc biệt phải được mã hóa dạng URL.
+Các API tài khoản cần PostgreSQL. Tạo sẵn hai database trống `nt_store` và `nt_store_test`, rồi đặt biến môi trường trong terminal. Không đưa mật khẩu vào Git. Mật khẩu có ký tự đặc biệt phải được mã hóa dạng URL.
 
 ```powershell
 $env:NT_DATABASE_URL = 'postgres://<user>:<mật khẩu>@127.0.0.1:5432/nt_store'
 $env:NT_WEB_ORIGIN = 'http://localhost:5173'
+$env:NT_JWT_SECRET = node -e "console.log(crypto.randomBytes(32).toString('base64'))"
 npm run migration:run --workspace=@nt/api
 npm run start:api
 ```
 
-`NT_WEB_ORIGIN` là địa chỉ web được phép gửi lệnh ghi. Thiếu biến này thì mọi lệnh ghi bị trả 403. Thiếu `NT_DATABASE_URL` thì API vẫn chạy, riêng đăng ký trả 503.
+`NT_WEB_ORIGIN` là địa chỉ web được phép gửi lệnh ghi. Thiếu biến này thì mọi lệnh ghi bị trả 403. Thiếu `NT_DATABASE_URL` thì API vẫn chạy, riêng các API tài khoản trả 503. `NT_JWT_SECRET` là khóa ký access JWT. Giữ cùng một khóa giữa các lần chạy, đổi khóa thì JWT đã cấp hết dùng được. Thiếu khóa thì đăng nhập, làm mới và `GET /me` trả 503.
+
+Tạo admin đầu tiên một lần cho mỗi database. Chạy lại khi đã có admin thì lệnh bỏ qua.
+
+```powershell
+$env:NT_ADMIN_EMAIL = '<email admin>'
+$env:NT_ADMIN_PASSWORD = '<mật khẩu từ 15 ký tự>'
+npm run admin:bootstrap --workspace=@nt/api
+Remove-Item Env:NT_ADMIN_EMAIL, Env:NT_ADMIN_PASSWORD
+```
 
 ## Khi làm một tính năng
 
