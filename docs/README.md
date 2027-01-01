@@ -4,6 +4,8 @@
 
 **Khi code**, đọc [SPEC chung](../specs/SPEC.md), MODULE của phần đang sửa và một file tính năng. Dùng mục lục này để tra đúng yêu cầu hoặc quyết định khi cần. **Khi học**, dùng số đầu tên tệp để tìm lại tài liệu cũ. Số tệp và số bài trong một số tiêu đề đầu khóa khác nhau.
 
+[Review backend và checklist nối frontend cho khách xem hàng](reviews/storefront-readiness.md) · API công khai, các ca đã tái hiện và việc còn mở.
+
 ## Đặc tả đang làm việc
 
 | Phạm vi | Tài liệu | Trạng thái |
