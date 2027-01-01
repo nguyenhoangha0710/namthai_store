@@ -48,4 +48,23 @@ export class TypeOrmCartStore implements CartStore {
     );
     return rows.length > 0;
   }
+
+  async subtract(customerId: number, lines: readonly CartLine[]): Promise<void> {
+    const values = [
+      customerId,
+      lines.map(({ skuId }) => skuId),
+      lines.map(({ quantity }) => quantity),
+    ];
+    const bought = 'unnest($2::bigint[], $3::integer[]) AS bought (sku_id, qty)';
+    await this.manager.query(
+      `DELETE FROM cart_items i USING ${bought}
+       WHERE i.customer_id = $1 AND i.sku_id = bought.sku_id AND i.qty <= bought.qty`,
+      values,
+    );
+    await this.manager.query(
+      `UPDATE cart_items i SET qty = i.qty - bought.qty FROM ${bought}
+       WHERE i.customer_id = $1 AND i.sku_id = bought.sku_id AND i.qty > bought.qty`,
+      values,
+    );
+  }
 }

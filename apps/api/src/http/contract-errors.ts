@@ -15,8 +15,12 @@ export abstract class ContractErrors implements NestInterceptor {
   /** The answer for an error that only this group of operations has. */
   protected abstract ownError(error: unknown): ApiError | undefined;
 
+  protected invalidField(field: string): ApiError {
+    return invalidInput(field);
+  }
+
   private translate(error: unknown): ApiError | undefined {
-    if (error instanceof InvalidFieldError) return invalidInput(error.field);
+    if (error instanceof InvalidFieldError) return this.invalidField(error.field);
     if (error instanceof ServiceUnavailableError) return unavailable();
     return this.ownError(error);
   }

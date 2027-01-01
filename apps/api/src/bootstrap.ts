@@ -18,11 +18,13 @@ export async function createApp() {
     bodyParser: false,
   });
   // First, so that refused requests are not cached either.
-  app.use(['/api/v1/admin', '/api/v1/cart'], noStore);
+  app.use(['/api/v1/admin', '/api/v1/cart', '/api/v1/tickets'], noStore);
   // The order is part of the contract. Origin first, then body presence, media type and JSON syntax.
   app.use(writeGuard(webOrigin));
   app.use('/api/v1/sessions/refresh', forbidBody);
   app.use('/api/v1/sessions/current', forbidBody);
+  app.use('/api/v1/tickets/:ticketId/cancellations', forbidBody);
+  app.use('/api/v1/admin/tickets/:ticketId/confirmations', forbidBody);
   app.use(requireJsonBody);
   app.useBodyParser('json', { strict: false });
   app.useGlobalFilters(new ContractErrorFilter(app.get(HttpAdapterHost).httpAdapter));

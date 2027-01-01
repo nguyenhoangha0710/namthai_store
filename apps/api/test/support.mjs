@@ -118,6 +118,9 @@ export async function startAdmin(t, db) {
       }
       return ids;
     },
+    confirm: (ticketId) => send('POST', `/tickets/${ticketId}/confirmations`),
+    reject: (ticketId, reason) => send('POST', `/tickets/${ticketId}/rejections`, { reason }),
+    ticket: async (ticketId) => (await send('GET', `/tickets/${ticketId}`)).body,
     balance: async (skuId) => (await send('GET', `/inventory/${skuId}`)).body,
     read: async (id) => (await send('GET', `/products/${id}`)).body,
     // A product on sale with one SKU for each of the given fields.
@@ -146,16 +149,35 @@ export async function countQueries(run) {
   return count;
 }
 
-// A signed in customer with short calls for the cart.
+let lastKey = 0;
+
+// A line of a purchase. 500.000 is the price that startAdmin gives a SKU.
+export const line = (skuId, quantity = 1, expectedPrice = 500_000) => ({
+  skuId,
+  quantity,
+  expectedPrice,
+});
+
+// A signed in customer with short calls for the cart and the tickets.
 export async function startCustomer(db, api, email = 'nam@example.com') {
   const accountId = await addAccount(db, email);
   const session = await api.open(email);
   const call = (method, path, body, options) =>
     api.call(method, `/cart${path}`, { token: session.access, body, ...options });
+  const send = (method, path, options) =>
+    api.call(method, `/tickets${path}`, { token: session.access, ...options });
+  // Every call is a purchase of its own unless the key is given.
+  const purchase = (purchaseSource, items, key = `M${(lastKey += 1)}`) =>
+    send('POST', '', { body: { purchaseSource, items }, headers: { 'idempotency-key': key } });
   return {
     accountId,
     session,
     call,
+    send,
+    checkOut: (items, key) => purchase('CART', items, key),
+    buyNow: (item, key) => purchase('BUY_NOW', [item], key),
+    cancel: (ticketId) => send('POST', `/${ticketId}/cancellations`),
+    ticket: async (ticketId) => (await send('GET', `/${ticketId}`)).body,
     cart: async () => (await call('GET', '')).body,
     add: (skuId, quantityToAdd = 1) => call('POST', '/items', { skuId, quantityToAdd }),
     set: (skuId, quantity) => call('PUT', `/items/${skuId}`, { quantity }),

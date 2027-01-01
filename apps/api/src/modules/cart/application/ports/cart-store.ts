@@ -21,4 +21,7 @@ export interface CartStore extends CartReader {
 
   /** False when there was no such line. */
   remove(customerId: number, skuId: number): Promise<boolean>;
+
+  /** Takes off at most what is there. A line that reaches zero goes, a missing one stays away. */
+  subtract(customerId: number, lines: readonly CartLine[]): Promise<void>;
 }

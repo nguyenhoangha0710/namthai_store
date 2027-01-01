@@ -1,6 +1,10 @@
 import { type DataSource, type EntityManager, TypeORMError } from 'typeorm';
 import type { Database } from './database';
-import { toServiceUnavailable } from './storage-failure';
+import { driverError, toServiceUnavailable } from './storage-failure';
+
+const MAX_ATTEMPTS = 3;
+// PostgreSQL already undid the transaction when it reports one of these.
+const UNDONE = new Set(['40P01', '40001']);
 
 type Work<T> = (manager: EntityManager) => Promise<T>;
 
@@ -15,6 +19,20 @@ export class Transactions {
 
   write<T>(work: Work<T>): Promise<T> {
     return this.run((source) => source.transaction(work));
+  }
+
+  /** Like write, but starts over when two transactions blocked each other (ORD-Q8). */
+  writeRetrying<T>(work: Work<T>): Promise<T> {
+    return this.run(async (source) => {
+      for (let attempt = 1; ; attempt += 1) {
+        try {
+          return await source.transaction(work);
+        } catch (error) {
+          const undone = UNDONE.has(driverError(error).code ?? '');
+          if (!undone || attempt === MAX_ATTEMPTS) throw error;
+        }
+      }
+    });
   }
 
   private async run<T>(work: (source: DataSource) => Promise<T>): Promise<T> {

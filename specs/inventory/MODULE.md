@@ -24,7 +24,7 @@ UC-07 · FR-18, FR-19, FR-22, FR-35 · BR-005, BR-013, BR-017, BR-026 · NFR-04.
 | Bảng | Ràng buộc |
 | --- | --- |
 | inventory | sku_id, on_hand, reserved, 0 ≤ reserved ≤ on_hand. `available` tính khi đọc, không lưu |
-| stock_events | id, sku_id, actor_id, kind, delta_hand, delta_held, reason, occurred_at. Chỉ thêm, database chặn sửa và xóa. Khóa ngoại tới inventory và accounts không tự xóa theo |
+| stock_events | id, sku_id, ticket_id (chỉ có ở biến động theo phiếu), actor_id, kind, delta_hand, delta_held, reason, occurred_at. Chỉ thêm, database chặn sửa và xóa. Khóa ngoại tới inventory và accounts không tự xóa theo |
 
 ## 5. Quy tắc chung
 
@@ -47,6 +47,6 @@ Chủ dự án duyệt ngày 2027-01-01. Mỗi dòng là chỗ tài liệu từn
 | INV-Q5 | Lý do bắt buộc nhưng chưa có độ dài tối đa | Bỏ khoảng trắng hai đầu, một dòng, 1–500 ký tự |
 | INV-Q6 | UC-07 chỉ “đề xuất” lưu người thực hiện, thời điểm và mức thay đổi. Thiết kế dữ liệu thì đã có các cột đó | Lưu cả ba, lấy người thực hiện từ phiên đăng nhập. Phản hồi giữ đúng hợp đồng, không trả người thực hiện |
 | INV-Q7 | Khi mất mạng lúc nhập kho, tài liệu bảo đối soát và không chỉ dựa vào số dư, nhưng chưa có API đọc lịch sử. Yêu cầu mục “phiên bản sau” lại xếp màn hình lịch sử vào sau | Chưa làm API lịch sử trong đợt này. Lịch sử vẫn lưu đủ để bổ sung sau. Giới hạn là admin chỉ so được số dư, và gửi hai lần thì hệ thống cộng hai lần |
-| INV-Q8 | Thiết kế gộp biến động nhập xuất với giữ, nhả, xuất theo phiếu, nhưng bảng phiếu chưa có | Bảng `stock_events` lúc này chỉ nhận loại `ADJUST`. Các loại theo phiếu và cột phiếu thêm bằng migration khi làm Orders |
+| INV-Q8 | Thiết kế gộp biến động nhập xuất với giữ, nhả, xuất theo phiếu, nhưng bảng phiếu chưa có | Lúc đầu bảng `stock_events` chỉ nhận loại `ADJUST`. Migration của [Orders](../orders/MODULE.md) đã thêm cột phiếu và ba loại `RESERVE`, `RELEASE`, `FULFILL` |
 
 Kênh WebSocket vẫn là việc riêng sau UC-07 theo CAT-Q14, nên AT-72 và phần phát sự kiện của DR-INV-LG-01.02 chưa đạt trong đợt này.

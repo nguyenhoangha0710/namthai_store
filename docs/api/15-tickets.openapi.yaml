@@ -558,7 +558,11 @@ paths:
         So khớp theo khách và khóa trước khi xét giỏ, danh mục hoặc tồn hiện tại.
         Với phiếu đã tạo, so nguồn và các bộ (skuId, quantity, expectedPrice)
         đã chuẩn hóa theo skuId với các dòng đã chốt. Khác thứ tự vẫn là cùng nội dung.
-        Nếu chưa có phiếu, kiểm tra lại giá, trạng thái bán và tồn cho mọi dòng.
+        Nếu chưa có phiếu, kiểm tra lần lượt trạng thái bán, giá rồi tồn cho mọi dòng.
+
+        Mỗi lần chỉ trả loại lỗi đầu tiên, kèm mọi dòng bị loại đó.
+
+        SKU không tồn tại hoặc còn nháp trả SKU_UNAVAILABLE như hàng ngừng bán.
         Hoặc giữ đủ, tạo phiếu và cập nhật giỏ cùng giao dịch, hoặc không ghi gì.
         CART trừ từng lượng đã mua khỏi giỏ mới nhất, dừng ở 0, bỏ qua dòng đã mất.
         BUY_NOW luôn giữ nguyên giỏ. Chỉ phản hồi tạo mới sau commit.
@@ -569,9 +573,12 @@ paths:
           name: Idempotency-Key
           required: true
           description: Mã lần đặt requestKey của khách. Thử lại giữ nguyên mã và nội dung. Lần mới dùng mã mới.
+            Gồm 1–100 ký tự ASCII nhìn thấy được, không có khoảng trắng. Thiếu hoặc sai trả 400.
           schema:
             type: string
-            pattern: \S
+            minLength: 1
+            maxLength: 100
+            pattern: ^[!-~]+$
           example: M1
         - $ref: '#/components/parameters/WriteGuard'
       requestBody:
@@ -1875,6 +1882,7 @@ components:
         items:
           type: array
           minItems: 1
+          maxItems: 100
           uniqueItems: true
           description: Mỗi skuId chỉ xuất hiện một lần. Backend kiểm tra cả trường hợp hai dòng khác số lượng
             hoặc giá nhưng trùng skuId.
@@ -1891,6 +1899,7 @@ components:
               quantity:
                 type: integer
                 minimum: 1
+                maximum: 1000
               expectedPrice:
                 $ref: '#/components/schemas/Vnd'
                 description: Đơn giá khách đã đồng ý. Máy chủ đối chiếu giá danh mục khi đặt mới.
@@ -2677,6 +2686,7 @@ components:
         - items
         - rejectionReason
         - customerId
+        - customerEmail
       properties:
         ticketId:
           $ref: '#/components/schemas/Id'
@@ -2713,6 +2723,10 @@ components:
             - 'null'
         customerId:
           $ref: '#/components/schemas/Id'
+        customerEmail:
+          type: string
+          format: email
+          description: Email hiện tại của khách. Chỉ admin thấy, không lưu trong phiếu.
     RejectInput:
       type: object
       additionalProperties: false
@@ -2722,6 +2736,7 @@ components:
         reason:
           type: string
           pattern: \S
+          maxLength: 500
     TicketPage:
       type: object
       additionalProperties: false
