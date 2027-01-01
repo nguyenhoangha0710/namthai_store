@@ -1,6 +1,6 @@
 import { jwtVerify, SignJWT } from 'jose';
 import type { AccessClaims, AccessTokens } from '../application/ports/access-tokens';
-import { ServiceUnavailableError } from '../application/ports/service-unavailable';
+import { ServiceUnavailableError } from '../../../shared/service-unavailable';
 
 const ALGORITHM = 'HS256';
 const TYPE = 'at+jwt';

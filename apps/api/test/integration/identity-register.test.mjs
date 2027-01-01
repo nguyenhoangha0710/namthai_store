@@ -65,14 +65,17 @@ test('the database itself refuses an unknown role', options, async () => {
 });
 
 test('every migration can be reverted and applied again', options, async () => {
-  const tables = `SELECT to_regclass('accounts') AS a, to_regclass('sessions') AS s,
-    to_regclass('refresh_tokens') AS r`;
-  await db.source.undoLastMigration();
-  const [{ a, ...sessionTables }] = await db.query(tables);
-  assert.equal(a, 'accounts');
-  assert.deepEqual(sessionTables, { s: null, r: null });
-  await db.source.undoLastMigration();
-  assert.deepEqual(await db.query(tables), [{ a: null, s: null, r: null }]);
+  const tables = async () => {
+    const rows = await db.query(
+      `SELECT table_name AS name FROM information_schema.tables
+       WHERE table_schema = current_schema() AND table_name <> 'migrations'`,
+    );
+    return rows.map(({ name }) => name).sort();
+  };
+  const all = await tables();
+  while ((await tables()).length > 0) await db.source.undoLastMigration();
+  assert.deepEqual(await tables(), []);
   await db.source.runMigrations();
+  assert.deepEqual(await tables(), all);
   assert.deepEqual(await db.accounts(), []);
 });

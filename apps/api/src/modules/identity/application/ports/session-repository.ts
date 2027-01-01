@@ -35,6 +35,12 @@ export interface SessionRepository {
   findBySid(sid: string): Promise<StoredSession | null>;
 
   /**
+   * Moves the last activity of a session that is still usable forward to now.
+   * Returns false, changing nothing, when it was revoked, expired or idle since idleCutoff.
+   */
+  recordActivity(sid: string, now: Date, idleCutoff: Date): Promise<boolean>;
+
+  /**
    * Runs work in one transaction while no other request can change the session.
    * Commits when work returns, so return a refusal instead of throwing it.
    * Returns null without calling work when the token is unknown.

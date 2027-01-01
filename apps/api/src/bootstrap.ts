@@ -3,7 +3,13 @@ import { HttpAdapterHost, NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import { ContractErrorFilter } from './http/contract-error.filter';
-import { forbidBody, parseWebOrigin, requireJsonBody, writeGuard } from './http/request-checks';
+import {
+  forbidBody,
+  noStore,
+  parseWebOrigin,
+  requireJsonBody,
+  writeGuard,
+} from './http/request-checks';
 
 export async function createApp() {
   const webOrigin = parseWebOrigin(process.env.NT_WEB_ORIGIN);
@@ -11,6 +17,8 @@ export async function createApp() {
     abortOnError: false,
     bodyParser: false,
   });
+  // First, so that refused admin requests are not cached either.
+  app.use('/api/v1/admin', noStore);
   // The order is part of the contract. Origin first, then body presence, media type and JSON syntax.
   app.use(writeGuard(webOrigin));
   app.use('/api/v1/sessions/refresh', forbidBody);

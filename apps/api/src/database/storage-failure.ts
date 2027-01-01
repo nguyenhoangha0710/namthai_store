@@ -1,13 +1,13 @@
 import { Logger } from '@nestjs/common';
 import { QueryFailedError } from 'typeorm';
-import { ServiceUnavailableError } from '../../application/ports/service-unavailable';
+import { ServiceUnavailableError } from '../shared/service-unavailable';
 
-const logger = new Logger('IdentityStorage');
+const logger = new Logger('Storage');
 
 export function toServiceUnavailable(error: unknown): ServiceUnavailableError {
-  // A failed query carries emails and hashes, so log only its code.
+  // A failed query carries personal data, so log only its code.
   const reason = error instanceof QueryFailedError ? driverError(error).code : String(error);
-  logger.error(`Identity storage failed (${reason})`);
+  logger.error(`Storage failed (${reason})`);
   return new ServiceUnavailableError();
 }
 

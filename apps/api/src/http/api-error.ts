@@ -14,6 +14,10 @@ export class ApiError extends HttpException {
 }
 
 export const badRequest = () => new ApiError(400, { code: 'BAD_REQUEST' });
+export const notFound = () => new ApiError(404, { code: 'NOT_FOUND' });
+export const conflict = (code: string) => new ApiError(409, { code });
+export const invalidInput = (field: string) => new ApiError(422, { code: 'INVALID_INPUT', field });
+export const adminRequired = () => new ApiError(403, { code: 'ADMIN_REQUIRED' });
 export const csrfRejected = () => new ApiError(403, { code: 'CSRF_REJECTED' });
 // Bearer for the access JWT, Session for sign-in and the refresh cookie.
 export const unauthenticated = (scheme: 'Bearer' | 'Session') =>

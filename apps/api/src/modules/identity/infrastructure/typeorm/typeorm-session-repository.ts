@@ -7,7 +7,7 @@ import type {
   StoredSession,
 } from '../../application/ports/session-repository';
 import type { Role } from '../../domain/account';
-import { toServiceUnavailable } from './storage-failure';
+import { toServiceUnavailable } from '../../../../database/storage-failure';
 
 type SessionRow = {
   readonly id: string;
@@ -49,6 +49,21 @@ export class TypeOrmSessionRepository implements SessionRepository {
     return this.run(async (source) => {
       const [row] = await source.query<SessionRow[]>(`${SELECT_SESSION} WHERE s.sid = $1`, [sid]);
       return row ? toSession(row) : null;
+    });
+  }
+
+  recordActivity(sid: string, now: Date, idleCutoff: Date): Promise<boolean> {
+    return this.run(async (source) => {
+      const rows = await source.query<unknown[]>(
+        `WITH touched AS (
+           UPDATE sessions SET last_activity_at = greatest(last_activity_at, $2)
+           WHERE sid = $1 AND revoked_at IS NULL AND expires_at > $2 AND last_activity_at > $3
+           RETURNING id
+         )
+         SELECT id FROM touched`,
+        [sid, now, idleCutoff],
+      );
+      return rows.length > 0;
     });
   }
 
