@@ -73,7 +73,7 @@ git push -u origin ci/github-actions
 2. Đặt tiêu đề gợi ý `chore: bootstrap NT Store API and continuous integration`. Nếu mẫu chưa hiện do chưa có trên nhánh mặc định, chép [mẫu PR](../.github/pull_request_template.md) vào mô tả. Ghi rõ API mới có /health, chưa triển khai nghiệp vụ. Bấm **Create pull request**.
 3. Vào **Checks** trên PR hoặc **Actions → NT Store → lần chạy → NT Store CI**. Mở bước đỏ đầu tiên để đọc lệnh, thông báo và mã lỗi. Nếu lỗi, sửa trên chính nhánh PR, chạy lại local, commit và `git push`. GitHub sẽ cập nhật PR và chạy lại.
 4. Nếu chưa có lần chạy, kiểm tra PR thực sự nhắm main, khả năng merge, tệp YAML trong nhánh PR, quyền Actions tại **Settings → Actions → General** và các giới hạn tài khoản. Không chuyển sang pull_request_target để chạy code của PR.
-5. Sau khi CI xanh, chủ dự án vẫn review diff mới nhất. Nếu đồng ý, có thể dùng **Create a merge commit** cho PR đầu để giữ lịch sử hai nhánh. Sau merge, GitHub chạy lại trên main. Đồng bộ máy bằng `git switch main` rồi `git pull --ff-only origin main`. Chỉ dọn các nhánh sau khi kiểm tra thay đổi đã nằm trong main.
+5. Sau khi CI xanh, chủ dự án vẫn review diff mới nhất. Nếu đồng ý, có thể dùng **Create a merge commit** cho PR đầu để giữ lịch sử hai nhánh. Sau merge, push trên main không tự chạy lại bộ kiểm tra. Đồng bộ máy bằng `git switch main` rồi `git pull --ff-only origin main`. Chỉ dọn các nhánh sau khi kiểm tra thay đổi đã nằm trong main.
 
 ## 5. Đọc workflow như một chương trình
 
@@ -82,8 +82,20 @@ git push -u origin ci/github-actions
 | Sự kiện | Khi nào chạy |
 | --- | --- |
 | pull_request vào main | Mở, mở lại hoặc đẩy commit mới lên nhánh PR. Với PR có thể merge, checkout mặc định kiểm tra bản ghép thử với main |
-| push vào main | Sau khi merge hoặc khi có push trực tiếp vào main |
+| push lên feat/* hoặc feature/* | [Feature units](../.github/workflows/feature-unit.yml) chọn unit test theo tên nhánh. Khi có PR mở vào main, bỏ qua lượt test riêng |
+| push vào main | Không chạy CI tổng lần nữa |
 | workflow_dispatch | Chạy bằng tay từ Actions → NT Store → Run workflow sau khi workflow có trên nhánh mặc định |
+
+### Push trước khi mở PR
+
+Quy ước cho API là một tính năng trên mỗi nhánh. Tên sau `feat/` hoặc `feature/` gồm chữ thường, số và dấu gạch ngang. [Script chọn test](../apps/api/scripts/test-feature.mjs) dùng đúng tên đó, không suy đoán từ diff.
+
+- Ví dụ thật · `feat/bootstrap` chạy `apps/api/test/unit/bootstrap/port.test.mjs` với hai unit test. Không gọi HTTP.
+- Ví dụ tương lai · `feat/register` chạy `apps/api/test/unit/register/**/*.test.mjs`. Không chạy test của login. Tên sai hoặc thiếu tệp test sẽ báo lỗi.
+- Thử từ gốc bằng `npm run test:feature --workspace=@nt/api -- bootstrap`. Chế độ này chuyển TypeScript sang JS với --noCheck để test đọc dist. Kiểm tra kiểu đầy đủ, lint, HTTP và các bài lab dành cho CI tổng.
+- Khi push, GitHub CLI kiểm tra PR đang mở từ đúng nhánh vào main. Nếu có, lượt Feature units chỉ ghi chú và bỏ qua các bước chạy test. Không dùng Feature units làm check bắt buộc của main. Khi thêm web, mở rộng quy ước cho workspace đó.
+
+### PR vào main
 
 Một job duy nhất **NT Store CI** chạy tuần tự trên Ubuntu 24.04, tối đa 15 phút. Đầu tiên checkout với quyền đọc, thiết lập Node theo .node-version và Python 3.12, cache gói tải về theo lockfile và requirements. Cache giúp tiết kiệm thời gian tải. Mỗi lượt vẫn chạy npm ci ở gốc workspace.
 

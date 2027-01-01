@@ -17,7 +17,7 @@ Mở [GET /health](http://127.0.0.1:3000/health) khi server đang chạy. Phản
 
 ## Continuous Integration
 
-Đọc [bài 26](docs/26-github-actions.md) để tự tạo repo GitHub và mở PR đầu tiên. [NT Store CI](.github/workflows/ci.yml) kiểm tra PR vào main, push lên main và hỗ trợ chạy thủ công sau khi có workflow trên nhánh mặc định. Xem [mẫu PR](.github/pull_request_template.md) và phân biệt kết quả cục bộ với lần chạy GitHub Actions. Chưa thiết lập deploy.
+Đọc [bài 26](docs/26-github-actions.md) để tự tạo repo GitHub và mở PR đầu tiên. [Feature units](.github/workflows/feature-unit.yml) chỉ chạy unit test API trong `apps/api/test/unit/<tên>/` khi push `feat/<tên>` hoặc `feature/<tên>` trước khi có PR. [NT Store CI](.github/workflows/ci.yml) tự chạy toàn bộ khi mở hoặc cập nhật PR vào main. Vẫn có thể chạy thủ công sau khi có workflow trên nhánh mặc định. Xem [mẫu PR](.github/pull_request_template.md) và phân biệt kết quả cục bộ với lần chạy GitHub Actions. Chưa thiết lập deploy.
 
 ## Cách đọc
 

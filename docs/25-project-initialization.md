@@ -49,7 +49,7 @@ Vì sao không tạo sẵn hàng loạt interface, service, repository và thư 
 
 ## 4. Cách đọc kết quả test
 
-[Mở bài test](../apps/api/test/bootstrap.test.mjs). Hai unit test gọi trực tiếp parsePort, gồm cổng mặc định, cổng hợp lệ và đầu vào sai. Test HTTP tạo Nest, gọi listen với cổng 0 để hệ điều hành chọn cổng rảnh, gửi request thật bằng fetch rồi đóng server kể cả khi assertion thất bại. Dùng cổng 0 bên trong test khác với cấu hình PORT do người vận hành cung cấp, vốn phải từ 1 đến 65535.
+[Mở unit test](../apps/api/test/unit/bootstrap/port.test.mjs) và [test HTTP](../apps/api/test/bootstrap.test.mjs). Hai unit test gọi trực tiếp parsePort, gồm cổng mặc định, cổng hợp lệ và đầu vào sai. Test HTTP tạo Nest, gọi listen với cổng 0 để hệ điều hành chọn cổng rảnh, gửi request thật bằng fetch rồi đóng server kể cả khi assertion thất bại. Dùng cổng 0 bên trong test khác với cấu hình PORT do người vận hành cung cấp, vốn phải từ 1 đến 65535.
 
 | Từ thư mục gốc | Phát hiện vấn đề gì? |
 | --- | --- |

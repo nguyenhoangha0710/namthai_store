@@ -26,6 +26,7 @@ Chọn lệnh theo phạm vi và kiểm tra cấu hình thực tế trước khi
 
 | Thay đổi | Kiểm tra có sẵn |
 | --- | --- |
+| Nhánh feat hoặc feature | Đặt unit test vào `apps/api/test/unit/<tên>/` theo tên sau dấu /, chữ thường, số và dấu gạch ngang. Chạy `npm run test:feature --workspace=@nt/api -- <tên>`. Giữ test HTTP và integration ngoài test/unit. |
 | Mã nguồn API và cấu hình workspace | `npm run check` tại gốc sau khi cài phụ thuộc. Chạy riêng API bằng `npm run test --workspace=@nt/api` |
 | Workflow CI | Đọc [ci.yml](.github/workflows/ci.yml) và [bài 26](docs/26-github-actions.md). Giữ tên check NT Store CI, kiểm tra YAML và chạy các bước liên quan trên bản sạch |
 | Hợp đồng API | `python docs/15-check-contract.py` với PyYAML và jsonschema |
