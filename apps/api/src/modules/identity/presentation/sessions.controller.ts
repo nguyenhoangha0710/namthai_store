@@ -10,11 +10,11 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { ApiError, unauthenticated, unavailable } from '../../../http/api-error';
+import { invalidInput, unauthenticated, unavailable } from '../../../http/api-error';
 import { InvalidCredentialsError, LogIn } from '../application/log-in';
 import { LogOut } from '../application/log-out';
 import type { IssuedLogin } from '../application/login-issuer';
-import { ServiceUnavailableError } from '../application/ports/service-unavailable';
+import { ServiceUnavailableError } from '../../../shared/service-unavailable';
 import { RefreshSession } from '../application/refresh-session';
 import { SessionRejectedError } from '../application/session-rejected';
 import { isValidEmail, toEmailKey } from '../domain/account';
@@ -83,8 +83,6 @@ function send(login: IssuedLogin, response: ServerResponse) {
   const { account, accessToken, accessExpiresAt, sessionExpiresAt } = login;
   return { account, accessToken, tokenType: 'Bearer', accessExpiresAt, sessionExpiresAt };
 }
-
-const invalidInput = (field: string) => new ApiError(422, { code: 'INVALID_INPUT', field });
 
 function rethrowAsApiError(error: unknown): never {
   if (error instanceof InvalidCredentialsError || error instanceof SessionRejectedError) {

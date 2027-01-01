@@ -24,6 +24,11 @@ export function writeGuard(webOrigin: string | undefined) {
   };
 }
 
+export function noStore(_request: IncomingMessage, response: ServerResponse, next: Next): void {
+  response.setHeader('Cache-Control', 'no-store');
+  next();
+}
+
 // For the operations the contract marks with x-forbid-body.
 export function forbidBody(request: IncomingMessage, _response: ServerResponse, next: Next): void {
   next(hasBody(request) ? badRequest() : undefined);

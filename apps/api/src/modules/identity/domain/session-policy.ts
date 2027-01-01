@@ -34,3 +34,8 @@ export function isSessionActive(session: Session, now: Date): boolean {
   const idleTime = now.getTime() - session.lastActivityAt.getTime();
   return age < ADMIN_LIFETIME && idleTime < ADMIN_IDLE_LIMIT;
 }
+
+// Activity at or before this moment is too old to keep an admin session open.
+export function adminIdleCutoff(now: Date): Date {
+  return new Date(now.getTime() - ADMIN_IDLE_LIMIT);
+}

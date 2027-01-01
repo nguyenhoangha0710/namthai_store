@@ -30,7 +30,10 @@ export function useTestSchema(name) {
     db.source = await new DataSource(databaseOptions(db.url)).initialize();
     await db.source.runMigrations();
   });
-  beforeEach(() => db.query('TRUNCATE accounts, sessions, refresh_tokens'));
+  beforeEach(() =>
+    db.query(`TRUNCATE accounts, sessions, refresh_tokens, products, product_sports,
+      product_images, skus, sku_codes, inventory RESTART IDENTITY`),
+  );
   after(async () => {
     await db.source?.destroy();
     await db.client?.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);

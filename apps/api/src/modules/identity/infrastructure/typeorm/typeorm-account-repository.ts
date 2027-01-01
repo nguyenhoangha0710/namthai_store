@@ -7,7 +7,7 @@ import {
 } from '../../application/ports/account-repository';
 import type { NewAccount } from '../../domain/account';
 import { AccountEntity } from './account.entity';
-import { driverError, toServiceUnavailable } from './storage-failure';
+import { driverError, toServiceUnavailable } from '../../../../database/storage-failure';
 
 const UNIQUE_VIOLATION = '23505';
 const EMAIL_CONSTRAINT = 'accounts_email_key_unique';

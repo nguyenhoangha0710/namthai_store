@@ -783,6 +783,7 @@ paths:
       x-uc: UC-05
       description: Ưu tiên phiếu cũ theo createdAt và ticketId tăng dần. Mặc định lọc PENDING.
       parameters:
+        - $ref: '#/components/parameters/BackgroundLoad'
         - in: query
           name: status
           schema:
@@ -844,6 +845,7 @@ paths:
         Tên, mã, màu, size, đơn giá, lượng và tổng theo bản chụp lúc mua. Không có ảnh lịch sử. closedAt null
         khi PENDING. rejectionReason chỉ có giá trị khi REJECTED.
       parameters:
+        - $ref: '#/components/parameters/BackgroundLoad'
         - name: ticketId
           in: path
           required: true
@@ -1165,6 +1167,7 @@ paths:
       x-uc: UC-06
       description: Sắp xếp productId giảm dần.
       parameters:
+        - $ref: '#/components/parameters/BackgroundLoad'
         - in: query
           name: q
           schema:
@@ -1284,6 +1287,7 @@ paths:
       x-role: ADMIN
       x-uc: UC-06
       parameters:
+        - $ref: '#/components/parameters/BackgroundLoad'
         - name: productId
           in: path
           required: true
@@ -1606,6 +1610,7 @@ paths:
       x-uc: UC-07
       description: Theo skuId tăng dần. available bằng onHand trừ reserved. Hiển thị cả SKU chưa bán.
       parameters:
+        - $ref: '#/components/parameters/BackgroundLoad'
         - in: query
           name: code
           schema:
@@ -1659,6 +1664,7 @@ paths:
       x-role: ADMIN
       x-uc: UC-07
       parameters:
+        - $ref: '#/components/parameters/BackgroundLoad'
         - name: skuId
           in: path
           required: true
@@ -1780,6 +1786,7 @@ paths:
         đếm phiếu riêng biệt, cộng lượng và lượng nhân đơn giá đã chốt. Ba số bằng 0 khi kỳ trống. Đầu kỳ sau
         cuối kỳ trả 422.
       parameters:
+        - $ref: '#/components/parameters/BackgroundLoad'
         - in: query
           name: fromDate
           schema:
@@ -2134,7 +2141,9 @@ components:
       properties:
         imageRef:
           type: string
-          pattern: \S
+          pattern: ^(/images/|https://)[^\s\\]+$
+          maxLength: 500
+          description: Đường dẫn ảnh trong web hoặc địa chỉ https. Chưa có API tải ảnh lên.
         skuId:
           oneOf:
             - $ref: '#/components/schemas/Id'
@@ -2174,6 +2183,7 @@ components:
     ProductPatch:
       type: object
       additionalProperties: false
+      description: Bỏ khoảng trắng hai đầu. Tên tối đa 200 ký tự, mô tả tối đa 5000, mô tả rỗng lưu thành null.
       properties:
         name:
           type: string
@@ -2195,6 +2205,7 @@ components:
           items:
             $ref: '#/components/schemas/Image'
           minItems: 0
+          maxItems: 20
         status:
           type: string
           enum:
@@ -2244,16 +2255,23 @@ components:
           minItems: 1
         productId:
           $ref: '#/components/schemas/Id'
+    SkuPrice:
+      type: integer
+      minimum: 1
+      maximum: 1000000000
+      description: Giá bán theo đồng Việt Nam.
     SkuInput:
       type: object
       additionalProperties: false
+      description: Màu và size bỏ khoảng trắng hai đầu, tối đa 50 ký tự, không rỗng. Gửi null nếu không áp dụng. So trùng không phân biệt hoa thường.
       required:
         - code
         - priceVnd
       properties:
         code:
           type: string
-          pattern: \S
+          pattern: ^\s*[A-Za-z0-9][A-Za-z0-9._-]{0,49}\s*$
+          description: Bỏ khoảng trắng hai đầu và viết hoa trước khi lưu và so trùng.
         color:
           type:
             - string
@@ -2263,7 +2281,7 @@ components:
             - string
             - 'null'
         priceVnd:
-          $ref: '#/components/schemas/Vnd'
+          $ref: '#/components/schemas/SkuPrice'
         status:
           type: string
           enum:
@@ -2274,10 +2292,12 @@ components:
     SkuPatch:
       type: object
       additionalProperties: false
+      description: Màu và size bỏ khoảng trắng hai đầu, tối đa 50 ký tự, không rỗng. Gửi null nếu không áp dụng. So trùng không phân biệt hoa thường.
       properties:
         code:
           type: string
-          pattern: \S
+          pattern: ^\s*[A-Za-z0-9][A-Za-z0-9._-]{0,49}\s*$
+          description: Bỏ khoảng trắng hai đầu và viết hoa trước khi lưu và so trùng.
         color:
           type:
             - string
@@ -2287,14 +2307,13 @@ components:
             - string
             - 'null'
         priceVnd:
-          $ref: '#/components/schemas/Vnd'
+          $ref: '#/components/schemas/SkuPrice'
         status:
           type: string
           enum:
             - DRAFT
             - ACTIVE
             - STOPPED
-          default: DRAFT
       minProperties: 1
     AdminSku:
       type: object
@@ -2915,6 +2934,7 @@ components:
     NewProduct:
       type: object
       additionalProperties: false
+      description: Bỏ khoảng trắng hai đầu. Tên tối đa 200 ký tự, mô tả tối đa 5000, mô tả rỗng lưu thành null.
       required:
         - name
         - categoryId
@@ -2939,6 +2959,7 @@ components:
           items:
             $ref: '#/components/schemas/Image'
           minItems: 0
+          maxItems: 20
         status:
           const: DRAFT
   responses:
@@ -3172,6 +3193,15 @@ components:
           example:
             code: UNAUTHENTICATED
   parameters:
+    BackgroundLoad:
+      name: X-NT-Background
+      in: header
+      required: false
+      description: Web gửi 1 khi tự tải nền, không do admin chủ động. Lần gọi đó không tính là hoạt động của phiên
+        admin.
+      schema:
+        type: string
+        const: '1'
     WriteGuard:
       name: X-NT-Request
       required: true

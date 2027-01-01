@@ -1,5 +1,6 @@
 import { Buffer } from 'node:buffer';
 import process from 'node:process';
+import pg from 'pg';
 import { createApp } from '../dist/bootstrap.js';
 import { Clock } from '../dist/modules/identity/application/ports/clock.js';
 import { Argon2PasswordHasher } from '../dist/modules/identity/infrastructure/argon2-password-hasher.js';
@@ -77,4 +78,55 @@ export async function addAccount(db, email, role = 'CUSTOMER') {
     [email, hash, role],
   );
   return Number(row.id);
+}
+
+export const ADMIN = 'admin@example.com';
+
+// An admin signed in to a fresh API, with short calls for the product operations.
+export async function startAdmin(t, db) {
+  const api = await startApi(t, db.url);
+  await addAccount(db, ADMIN, 'ADMIN');
+  const { access: token } = await api.open(ADMIN);
+  const send = (method, path, body, options) =>
+    api.call(method, `/admin${path}`, { token, body, ...options });
+  const expect = async (status, pending) => {
+    const { status: actual, body } = await pending;
+    if (actual !== status) throw new Error(`Expected ${status}: ${actual} ${JSON.stringify(body)}`);
+    return body;
+  };
+  const admin = {
+    api,
+    token,
+    send,
+    product: (fields) =>
+      expect(201, send('POST', '/products', { name: 'Mẫu thử', categoryId: 2, ...fields })),
+    sku: (productId, fields) =>
+      expect(201, send('POST', `/products/${productId}/skus`, { priceVnd: 500_000, ...fields })),
+    patchProduct: (id, changes) => send('PATCH', `/products/${id}`, changes),
+    patchSku: (id, changes) => send('PATCH', `/skus/${id}`, changes),
+    read: async (id) => (await send('GET', `/products/${id}`)).body,
+    // A product on sale with one SKU for each of the given fields.
+    async onSale(fields, skus) {
+      const { productId } = await admin.product(fields);
+      for (const sku of skus) await admin.sku(productId, { status: 'ACTIVE', ...sku });
+      return expect(200, admin.patchProduct(productId, { status: 'ACTIVE' }));
+    },
+  };
+  return admin;
+}
+
+// Counts the statements that one call sends to PostgreSQL.
+export async function countQueries(run) {
+  const original = pg.Client.prototype.query;
+  let count = 0;
+  pg.Client.prototype.query = function (...args) {
+    count += 1;
+    return original.apply(this, args);
+  };
+  try {
+    await run();
+  } finally {
+    pg.Client.prototype.query = original;
+  }
+  return count;
 }
