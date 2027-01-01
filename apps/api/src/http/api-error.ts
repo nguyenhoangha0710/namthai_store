@@ -4,6 +4,9 @@ type ApiErrorBody = {
   readonly code: string;
   readonly field?: string;
   readonly skuIds?: readonly number[];
+  readonly status?: string;
+  readonly changes?: readonly object[];
+  readonly newTotalVnd?: number;
 };
 
 // Carries an error body exactly as the OpenAPI contract defines it.

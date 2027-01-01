@@ -1,5 +1,5 @@
 import type { EntityManager } from 'typeorm';
-import type { OfferReader, SkuOffer } from '../../application/ports/offer-reader';
+import type { OfferKeeper, SkuOffer } from '../../application/ports/offer-reader';
 
 type OfferRow = {
   readonly id: string;
@@ -13,7 +13,7 @@ type OfferRow = {
   readonly image_ref: string | null;
 };
 
-export class TypeOrmOfferReader implements OfferReader {
+export class TypeOrmOfferReader implements OfferKeeper {
   constructor(private readonly manager: EntityManager) {}
 
   async findOffers(skuIds: readonly number[]): Promise<ReadonlyMap<number, SkuOffer>> {
@@ -30,6 +30,18 @@ export class TypeOrmOfferReader implements OfferReader {
       [skuIds],
     );
     return new Map(rows.map((row) => [Number(row.id), toOffer(row)]));
+  }
+
+  // Every change of a SKU locks its product first, so sharing the products is enough.
+  // Orders can share, and only an admin has to wait.
+  async lockOffers(skuIds: readonly number[]): Promise<ReadonlyMap<number, SkuOffer>> {
+    await this.manager.query(
+      `SELECT FROM products
+       WHERE id IN (SELECT product_id FROM skus WHERE id = ANY ($1::bigint[]))
+       ORDER BY id FOR SHARE`,
+      [skuIds],
+    );
+    return this.findOffers(skuIds);
   }
 }
 

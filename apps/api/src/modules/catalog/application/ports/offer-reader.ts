@@ -16,3 +16,9 @@ export interface OfferReader {
   /** SKUs that do not exist are left out. */
   findOffers(skuIds: readonly number[]): Promise<ReadonlyMap<number, SkuOffer>>;
 }
+
+/** Reads inside one transaction that the caller opened. */
+export interface OfferKeeper extends OfferReader {
+  /** Like findOffers, and nobody can change these SKUs until the transaction ends. */
+  lockOffers(skuIds: readonly number[]): Promise<ReadonlyMap<number, SkuOffer>>;
+}
