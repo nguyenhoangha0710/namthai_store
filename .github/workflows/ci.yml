@@ -19,6 +19,19 @@ jobs:
     name: NT Store CI
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: nt_store_test
+          # Throwaway database, reachable only inside this job.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Check out the code under review
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -52,6 +65,8 @@ jobs:
         run: python docs/api/15-check-contract.py
 
       - name: Check formatting, lint, types, build and workspace tests
+        env:
+          NT_TEST_DATABASE_URL: postgres://postgres@127.0.0.1:5432/nt_store_test
         run: npm run check
 
       - name: Test cart selection and checkout model
