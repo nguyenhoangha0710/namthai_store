@@ -120,6 +120,10 @@ Các ca bổ sung AT-25 đến AT-78 được nối với từng yêu cầu tron
 
 [Học cách viết DR](docs/27-design-requirements.md) · [DR v0.1 cho sáu module](specs/00-common/design-requirements.md). Bản nháp dựa trên SRS 1.1. Đã làm rõ phạm vi nhập xuất thủ công và cách chọn size. Xem mục 10 của DR để phân biệt quyết định với câu hỏi còn mở.
 
+## Bài 28 · Đặc tả module
+
+[Bài học và bài tập](docs/28-module-specification.md) · [Mẫu dùng chung](specs/templates/module-spec.template.md) · [Identity v0.1](specs/01-identity/module-spec.md). Xem mục 4 để tra năm API và mục 8 để review chính sách còn mở trước khi viết đặc tả đăng ký.
+
 ## Trước khi giao AI triển khai
 
 Xem [AGENTS.md](AGENTS.md) cùng [ADR-011](docs/adr-011-github-flow.md). Đối chiếu spec, ca nghiệm thu và diff trên nhánh riêng trước khi tích hợp vào main.
