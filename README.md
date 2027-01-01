@@ -45,7 +45,7 @@ Remove-Item Env:NT_ADMIN_EMAIL, Env:NT_ADMIN_PASSWORD
 | --- | --- |
 | Shop hoạt động thế nào? | [Tóm tắt và truy vết nghiệp vụ](docs/requirements/README.md) · [Ca nghiệm thu](docs/requirements/04-kiem-thu-nghiem-thu.md) |
 | Module nào xử lý? | [Ranh giới module](docs/adr/adr-002-module-boundaries.md) · [Cách tổ chức code](docs/adr/adr-003-to-chuc-ma-nguon.md) |
-| Hành vi nào đang được thiết kế? | [Yêu cầu thiết kế](docs/architecture/design-requirements.md) · [Identity](specs/identity/MODULE.md) · [Catalog](specs/catalog/MODULE.md) |
+| Hành vi nào đang được thiết kế? | [Yêu cầu thiết kế](docs/architecture/design-requirements.md) · [Identity](specs/identity/MODULE.md) · [Catalog](specs/catalog/MODULE.md) · [Inventory](specs/inventory/MODULE.md) |
 | Đọc một ví dụ đã có code | [Quy tắc hết hạn phiên](apps/api/src/modules/identity/domain/session-policy.ts) · [Unit test](apps/api/test/unit/identity-session/session-policy.test.mjs) |
 
 ## Kiểm tra và review

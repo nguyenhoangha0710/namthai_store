@@ -3,11 +3,11 @@ import { test } from 'node:test';
 import { BrowseShop } from '../../../dist/application/products/browse-products.js';
 import {
   parseAdminFilter,
-  parsePage,
   parsePublicFilter,
 } from '../../../dist/application/products/presentation/product-query.js';
+import { parsePage } from '../../../dist/http/query-fields.js';
 import { toPublicPage } from '../../../dist/application/products/presentation/product-views.js';
-import { IdPipe } from '../../../dist/application/products/presentation/request-fields.js';
+import { IdPipe } from '../../../dist/http/request-fields.js';
 import { CatalogNotFoundError } from '../../../dist/modules/catalog/application/product-editor.js';
 import { publicProduct } from '../../../dist/modules/catalog/domain/product.js';
 import { product, sku } from '../catalog-fakes.mjs';

@@ -1,4 +1,14 @@
 import {
+  ifSent,
+  readBody,
+  readChanges,
+  readChoice,
+  readId,
+  readList,
+  readNullableText,
+  readText,
+} from '../../../http/request-fields';
+import {
   type ProductChanges,
   productDescription,
   type ProductDetails,
@@ -8,17 +18,7 @@ import {
   productSports,
 } from '../../../modules/catalog/domain/product';
 import { SALE_STATUSES } from '../../../modules/catalog/domain/sale-status';
-import { InvalidFieldError } from '../../../modules/catalog/domain/text';
-import {
-  ifSent,
-  readBody,
-  readChanges,
-  readChoice,
-  readId,
-  readList,
-  readNullableText,
-  readText,
-} from './request-fields';
+import { InvalidFieldError } from '../../../shared/text';
 
 const FIELDS = ['name', 'description', 'categoryId', 'sportIds', 'images', 'status'];
 

@@ -11,20 +11,21 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import { parsePage } from '../../../http/query-fields';
+import { type Fields, IdPipe } from '../../../http/request-fields';
 import { AdminGuard } from '../../../modules/identity/presentation/admin.guard';
 import { BrowseCatalog } from '../browse-products';
 import { ManageProducts } from '../manage-products';
 import { ManageSkus } from '../manage-skus';
-import { ContractErrors } from './contract-errors';
+import { ProductErrors } from './product-errors';
 import { parseNewProduct, parseProductChanges } from './product-input';
-import { parseAdminFilter, parsePage } from './product-query';
+import { parseAdminFilter } from './product-query';
 import { toAdminPage, toAdminProduct, toAdminSku } from './product-views';
-import { type Fields, IdPipe } from './request-fields';
 import { parseNewSku } from './sku-input';
 
 @Controller('api/v1/admin/products')
 @UseGuards(AdminGuard)
-@UseInterceptors(ContractErrors)
+@UseInterceptors(ProductErrors)
 export class AdminProductsController {
   constructor(
     private readonly catalog: BrowseCatalog,

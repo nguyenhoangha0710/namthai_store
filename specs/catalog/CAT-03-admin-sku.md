@@ -21,7 +21,7 @@ Tạo SKU là ca sử dụng chung ở `apps/api/src/application/`, vì phải g
 | Cấp test và mã AT | Given / When | Then |
 | --- | --- | --- |
 | Domain | Mọi cặp trạng thái SKU, mẫu còn nháp và mẫu từng mở bán | Đúng CAT-Q9, CAT-Q10 |
-| PostgreSQL + HTTP · AT-50 | Tạo G41 | 201, hiện có 0, giữ 0, available 0. Phần nhập 5 đôi kiểm ở UC-07 |
+| PostgreSQL + HTTP · AT-50 | Tạo G41 | 201, hiện có 0, giữ 0, available 0. Phần nhập 5 đôi kiểm ở [INV-02](../inventory/INV-02-adjust-stock.md) |
 | PostgreSQL | Ép lỗi khi tạo số dư, rồi tạo lại đúng mã đó | Lần đầu 503 và không còn dòng nào. Lần sau 201 |
 | PostgreSQL · AT-51 | Đổi G41 → NT41 → NT41B | Cùng skuId, lịch sử đủ ba mã, số dư không đổi. Phần giỏ và phiếu kiểm khi có Cart, Orders |
 | PostgreSQL · AT-52 | Sau chuỗi trên, gán lại G41 cho chính nó, dùng NT41 cho SKU khác, tạo mới `nt41b` | Cả ba 409 SKU_CODE_TAKEN, không đổi dữ liệu |

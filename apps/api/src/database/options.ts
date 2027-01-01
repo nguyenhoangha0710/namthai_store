@@ -5,6 +5,7 @@ import { CreateSessions1798786800000 } from './migrations/1798786800000-create-s
 import { CreateCatalog1798790400000 } from './migrations/1798790400000-create-catalog';
 import { SeedTaxonomy1798790460000 } from './migrations/1798790460000-seed-taxonomy';
 import { CreateInventory1798790520000 } from './migrations/1798790520000-create-inventory';
+import { CreateStockEvents1798792800000 } from './migrations/1798792800000-create-stock-events';
 
 export function databaseOptions(url: string): DataSourceOptions {
   return {
@@ -17,6 +18,7 @@ export function databaseOptions(url: string): DataSourceOptions {
       CreateCatalog1798790400000,
       SeedTaxonomy1798790460000,
       CreateInventory1798790520000,
+      CreateStockEvents1798792800000,
     ],
     synchronize: false,
     migrationsRun: false,

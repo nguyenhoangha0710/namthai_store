@@ -1,6 +1,6 @@
 import { Injectable, type PipeTransform } from '@nestjs/common';
-import { badRequest, invalidInput } from '../../../http/api-error';
-import { InvalidFieldError } from '../../../modules/catalog/domain/text';
+import { InvalidFieldError } from '../shared/text';
+import { badRequest, invalidInput } from './api-error';
 
 export type Fields = Readonly<Record<string, unknown>>;
 

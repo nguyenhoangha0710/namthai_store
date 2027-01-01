@@ -11,7 +11,7 @@ import {
   InvalidCatalogStateError,
   ProductRequiresActiveSkuError,
 } from '../../../dist/modules/catalog/domain/sale-status.js';
-import { toSearchKey } from '../../../dist/modules/catalog/domain/text.js';
+import { toSearchKey } from '../../../dist/shared/text.js';
 
 const invalid = (field) => (error) => error.field === field;
 

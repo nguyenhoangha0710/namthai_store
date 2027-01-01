@@ -62,19 +62,24 @@ test('AT-53: a draft that other records point at stays complete', options, async
   const { productId } = await admin.product({ sportIds: [1] });
   const { skuId } = await admin.sku(productId, { code: 'G41' });
   const before = await admin.read(productId);
-  // Stand-ins for the stock movements of UC-07 and the cart of UC-03.
-  for (const target of ['inventory (sku_id)', 'skus (id)']) {
-    await db.query(`CREATE TABLE reference (sku_id bigint REFERENCES ${target})`);
-    await db.query('INSERT INTO reference VALUES ($1)', [skuId]);
-    try {
-      assert.deepEqual(await remove(admin, `/skus/${skuId}`), NOT_UNUSED);
-      assert.deepEqual(await remove(admin, `/products/${productId}`), NOT_UNUSED);
-    } finally {
-      await db.query('DROP TABLE reference');
-    }
+  const refuse = async () => {
+    assert.deepEqual(await remove(admin, `/skus/${skuId}`), NOT_UNUSED);
+    assert.deepEqual(await remove(admin, `/products/${productId}`), NOT_UNUSED);
+    assert.deepEqual(await admin.read(productId), before);
+  };
+  // A stand-in for the cart of UC-03.
+  await db.query('CREATE TABLE reference (sku_id bigint REFERENCES skus (id))');
+  await db.query('INSERT INTO reference VALUES ($1)', [skuId]);
+  try {
+    await refuse();
+  } finally {
+    await db.query('DROP TABLE reference');
   }
-  assert.deepEqual(await admin.read(productId), before);
-  assert.equal(await count('inventory'), 1);
+  // Goods that came and went still leave their history behind.
+  await admin.adjust(skuId, 5);
+  await admin.adjust(skuId, -5);
+  await refuse();
+  assert.equal(await count('stock_events'), 2);
 });
 
 test('deleting and opening one product at once: only one succeeds', options, async (t) => {

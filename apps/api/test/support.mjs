@@ -104,6 +104,9 @@ export async function startAdmin(t, db) {
       expect(201, send('POST', `/products/${productId}/skus`, { priceVnd: 500_000, ...fields })),
     patchProduct: (id, changes) => send('PATCH', `/products/${id}`, changes),
     patchSku: (id, changes) => send('PATCH', `/skus/${id}`, changes),
+    adjust: (skuId, delta, reason = 'Nhập bổ sung') =>
+      send('POST', `/inventory/${skuId}/adjustments`, { delta, reason }),
+    balance: async (skuId) => (await send('GET', `/inventory/${skuId}`)).body,
     read: async (id) => (await send('GET', `/products/${id}`)).body,
     // A product on sale with one SKU for each of the given fields.
     async onSale(fields, skus) {

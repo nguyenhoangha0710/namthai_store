@@ -20,7 +20,7 @@ Admin xóa hẳn mẫu hoặc SKU nháp chưa từng dùng. Hàng đã mở bán
 | HTTP · AT-18, AT-53 | Xóa mẫu nháp có SKU và ảnh | 204, đọc lại 404, không còn dòng phụ |
 | PostgreSQL · BR-027 | Tạo SKU mới bằng mã của SKU vừa xóa | 409 SKU_CODE_TAKEN |
 | HTTP · AT-19, AT-53 | Xóa mẫu đang bán, mẫu đã ngừng bán, SKU đã từng bán | 409, dữ liệu còn nguyên |
-| PostgreSQL · AT-53 | Bảng thử có dòng trỏ tới số dư của SKU nháp | 409, không mất dòng nào. Kiểm lại bằng biến động kho thật ở UC-07 |
+| PostgreSQL · AT-53 | SKU nháp đã nhập rồi xuất hết kho. Bảng thử có dòng trỏ tới SKU | 409, không mất dòng nào |
 | PostgreSQL | Một admin xóa mẫu trong lúc admin khác mở bán mẫu đó | Chỉ một thao tác thành công, không có mẫu mở bán bị xóa |
 | HTTP | Khách hoặc người chưa đăng nhập gọi xóa. Xóa lần hai | 403, 401. Lần hai 404 |
 

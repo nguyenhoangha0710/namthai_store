@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { Database } from '../../database/database';
 import { DatabaseModule } from '../../database/database.module';
+import { Transactions } from '../../database/transactions';
 import { IdentityModule } from '../../modules/identity/identity.module';
 import { useCase } from '../../shared/use-case';
 import { BrowseCatalog, BrowseShop } from './browse-products';
@@ -16,7 +16,7 @@ import { ProductsController } from './presentation/products.controller';
   imports: [DatabaseModule, IdentityModule],
   controllers: [ProductsController, AdminProductsController, AdminSkusController],
   providers: [
-    useCase(TypeOrmUnitOfWork, [Database]),
+    useCase(TypeOrmUnitOfWork, [Transactions]),
     useCase(BrowseShop, [TypeOrmUnitOfWork]),
     useCase(BrowseCatalog, [TypeOrmUnitOfWork]),
     useCase(ManageProducts, [TypeOrmUnitOfWork]),

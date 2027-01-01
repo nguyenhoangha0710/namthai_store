@@ -1,11 +1,3 @@
-import { SALE_STATUSES } from '../../../modules/catalog/domain/sale-status';
-import {
-  type NewSku,
-  type SkuChanges,
-  skuCode,
-  skuOption,
-  skuPrice,
-} from '../../../modules/catalog/domain/sku';
 import {
   ifSent,
   readBody,
@@ -14,7 +6,15 @@ import {
   readNullableText,
   readNumber,
   readText,
-} from './request-fields';
+} from '../../../http/request-fields';
+import { SALE_STATUSES } from '../../../modules/catalog/domain/sale-status';
+import {
+  type NewSku,
+  type SkuChanges,
+  skuCode,
+  skuOption,
+  skuPrice,
+} from '../../../modules/catalog/domain/sku';
 
 const FIELDS = ['code', 'color', 'size', 'priceVnd', 'status'];
 

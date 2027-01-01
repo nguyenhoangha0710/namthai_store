@@ -1,6 +1,10 @@
+import type { Balance } from '../../domain/balance';
+
 export interface StockReader {
   /** On hand minus reserved, for each of these SKUs. */
   available(skuIds: readonly number[]): Promise<ReadonlyMap<number, number>>;
+
+  balances(skuIds: readonly number[]): Promise<ReadonlyMap<number, Balance>>;
 }
 
 /** Writes inside one transaction that the caller opened. */
