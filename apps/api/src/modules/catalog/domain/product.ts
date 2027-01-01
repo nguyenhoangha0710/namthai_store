@@ -1,5 +1,5 @@
+import { InvalidFieldError, paragraph, singleLine } from '../../../shared/text';
 import type { SaleStatus } from './sale-status';
-import { InvalidFieldError, paragraph, singleLine } from './text';
 
 const MAX_NAME_LENGTH = 200;
 const MAX_DESCRIPTION_LENGTH = 5_000;

@@ -1,5 +1,6 @@
 import type { EntityManager } from 'typeorm';
 import { driverError } from '../../../../database/storage-failure';
+import { InvalidFieldError, toSearchKey } from '../../../../shared/text';
 import {
   CatalogReferencedError,
   type LockedProduct,
@@ -9,7 +10,6 @@ import {
 } from '../../application/ports/product-store';
 import type { ProductChanges, ProductDetails, ProductImage } from '../../domain/product';
 import { type NewSku, type SkuChanges, toOptionKey } from '../../domain/sku';
-import { InvalidFieldError, toSearchKey } from '../../domain/text';
 import { TypeOrmProductReader } from './typeorm-product-reader';
 
 const FOREIGN_KEY_VIOLATION = '23503';

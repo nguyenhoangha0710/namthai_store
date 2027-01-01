@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { URLSearchParams } from 'node:url';
 import { TypeOrmUnitOfWork } from '../../dist/application/products/infrastructure/typeorm/typeorm-unit-of-work.js';
+import { Transactions } from '../../dist/database/transactions.js';
 import { options, useTestSchema } from '../database.mjs';
 import { countQueries, startAdmin, startApi } from '../support.mjs';
 
@@ -166,7 +167,7 @@ test('CAT-Q12: answers broken and unknown parameters', options, async (t) => {
 test('one read sees one moment, whatever others commit meanwhile', options, async (t) => {
   const { admin } = await startShop(t);
   const { productId, skus } = await admin.onSale({}, [{ code: 'K' }]);
-  const unitOfWork = new TypeOrmUnitOfWork({ connect: async () => db.source });
+  const unitOfWork = new TypeOrmUnitOfWork(new Transactions({ connect: async () => db.source }));
   await unitOfWork.read(async ({ products }) => {
     const before = await products.find(productId);
     await admin.patchSku(skus[0].skuId, { status: 'STOPPED' });

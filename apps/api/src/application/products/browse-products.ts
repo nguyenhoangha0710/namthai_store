@@ -1,10 +1,10 @@
 import type {
   AdminFilter,
-  Page,
   ProductPage,
   PublicFilter,
 } from '../../modules/catalog/application/ports/product-reader';
 import { publicProduct } from '../../modules/catalog/domain/product';
+import type { Page } from '../../shared/page';
 import type { ReadScope, UnitOfWork } from './ports/unit-of-work';
 import {
   readStockedProduct,

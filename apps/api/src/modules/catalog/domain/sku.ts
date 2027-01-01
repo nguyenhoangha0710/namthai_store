@@ -1,5 +1,5 @@
+import { InvalidFieldError, singleLine } from '../../../shared/text';
 import type { Sku } from './product';
-import { InvalidFieldError, singleLine } from './text';
 
 const CODE = /^[A-Z0-9][A-Z0-9._-]{0,49}$/;
 const MAX_OPTION_LENGTH = 50;

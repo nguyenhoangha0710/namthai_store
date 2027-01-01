@@ -1,12 +1,13 @@
 import { Controller, Get, Param, Query, UseInterceptors } from '@nestjs/common';
+import { parsePage } from '../../../http/query-fields';
+import { type Fields, IdPipe } from '../../../http/request-fields';
 import { BrowseShop } from '../browse-products';
-import { ContractErrors } from './contract-errors';
-import { parsePage, parsePublicFilter } from './product-query';
+import { ProductErrors } from './product-errors';
+import { parsePublicFilter } from './product-query';
 import { toPublicPage, toPublicProduct } from './product-views';
-import { type Fields, IdPipe } from './request-fields';
 
 @Controller('api/v1/products')
-@UseInterceptors(ContractErrors)
+@UseInterceptors(ProductErrors)
 export class ProductsController {
   constructor(private readonly shop: BrowseShop) {}
 

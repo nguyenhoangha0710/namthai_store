@@ -8,16 +8,16 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
+import { IdPipe } from '../../../http/request-fields';
 import { AdminGuard } from '../../../modules/identity/presentation/admin.guard';
 import { ManageSkus } from '../manage-skus';
-import { ContractErrors } from './contract-errors';
+import { ProductErrors } from './product-errors';
 import { toAdminSku } from './product-views';
-import { IdPipe } from './request-fields';
 import { parseSkuChanges } from './sku-input';
 
 @Controller('api/v1/admin/skus')
 @UseGuards(AdminGuard)
-@UseInterceptors(ContractErrors)
+@UseInterceptors(ProductErrors)
 export class AdminSkusController {
   constructor(private readonly skus: ManageSkus) {}
 

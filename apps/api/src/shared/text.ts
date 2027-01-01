@@ -3,7 +3,7 @@ const CONTROL = /[\p{Cc}\p{Cs}]/u;
 
 export class InvalidFieldError extends Error {
   constructor(readonly field: string) {
-    super(`Invalid catalog field: ${field}`);
+    super(`Invalid field: ${field}`);
   }
 }
 

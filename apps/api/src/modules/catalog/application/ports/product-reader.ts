@@ -1,7 +1,6 @@
+import type { Page } from '../../../../shared/page';
 import type { Product } from '../../domain/product';
 import type { SaleStatus } from '../../domain/sale-status';
-
-export type Page = { readonly page: number; readonly limit: number };
 
 export type PublicFilter = {
   readonly nameKey?: string;

@@ -1,13 +1,14 @@
 import type { EntityManager } from 'typeorm';
+import type { Page } from '../../../../shared/page';
 import type {
   AdminFilter,
-  Page,
   ProductPage,
   ProductReader,
   PublicFilter,
 } from '../../application/ports/product-reader';
 import type { Product, ProductImage, Sku } from '../../domain/product';
 import type { SaleStatus } from '../../domain/sale-status';
+import { Conditions } from './conditions';
 
 type ProductRow = {
   readonly id: string;
@@ -49,7 +50,7 @@ export class TypeOrmProductReader implements ProductReader {
       filter.maxPrice === undefined ? '' : `AND s.price_vnd <= ${where.value(filter.maxPrice)}`;
     where.add(`EXISTS (
       SELECT FROM skus s WHERE s.product_id = p.id AND s.status = 'ACTIVE' ${price})`);
-    where.addName(filter.nameKey);
+    where.addContains('p.name_key', filter.nameKey);
     if (filter.sportId !== undefined) {
       where.add(`EXISTS (
         SELECT FROM product_sports ps
@@ -69,7 +70,7 @@ export class TypeOrmProductReader implements ProductReader {
 
   findAdminPage(filter: AdminFilter, page: Page): Promise<ProductPage> {
     const where = new Conditions();
-    where.addName(filter.nameKey);
+    where.addContains('p.name_key', filter.nameKey);
     if (filter.status !== undefined) where.add(`p.status = ${where.value(filter.status, 'text')}`);
     return this.findPage(where, 'DESC', page);
   }
@@ -143,32 +144,6 @@ function groupByProduct<Row extends { readonly product_id: string }>(
     else groups.set(row.product_id, [row]);
   }
   return groups;
-}
-
-// Collects WHERE parts and their parameters, so no input ever becomes SQL text.
-class Conditions {
-  readonly values: unknown[] = [];
-  private readonly parts: string[] = [];
-
-  get sql(): string {
-    return this.parts.length === 0 ? '' : `WHERE ${this.parts.join(' AND ')}`;
-  }
-
-  add(part: string): void {
-    this.parts.push(part);
-  }
-
-  value(value: unknown, type: 'bigint' | 'text' = 'bigint'): string {
-    this.values.push(value);
-    return `$${this.values.length}::${type}`;
-  }
-
-  // position() treats % and _ as ordinary characters, unlike LIKE.
-  addName(nameKey: string | undefined): void {
-    if (nameKey !== undefined) {
-      this.add(`position(${this.value(nameKey, 'text')} IN p.name_key) > 0`);
-    }
-  }
 }
 
 function toSku(row: SkuRow): Sku {

@@ -1601,7 +1601,7 @@ paths:
   /api/v1/admin/inventory:
     get:
       operationId: listInventory
-      summary: Tìm tồn theo mã SKU hiện hành
+      summary: Tìm tồn theo mã SKU hoặc tên sản phẩm
       tags:
         - Inventory
       security:
@@ -1616,7 +1616,14 @@ paths:
           schema:
             type: string
             pattern: \S
-          description: Lọc theo mã hiện hành.
+          description: Khớp một đoạn của mã hiện hành, không phân biệt hoa thường.
+          required: false
+        - in: query
+          name: q
+          schema:
+            type: string
+            pattern: \S
+          description: Tìm theo tên sản phẩm. Gửi cùng code thì phải khớp cả hai.
           required: false
         - in: query
           name: page
@@ -1637,7 +1644,7 @@ paths:
           required: false
       responses:
         '200':
-          description: Tìm tồn theo mã SKU hiện hành
+          description: Tìm tồn theo mã SKU hoặc tên sản phẩm
           content:
             application/json:
               schema:
@@ -1680,6 +1687,9 @@ paths:
               example:
                 skuId: 41
                 code: G41
+                productName: Giày đá bóng
+                color: Trắng
+                size: '41'
                 onHand: 7
                 reserved: 2
                 available: 5
@@ -1705,7 +1715,8 @@ paths:
       x-role: ADMIN
       x-uc: UC-07
       description: >-
-        delta là lượng tăng hoặc giảm có dấu. Kiểm tra số dư mới khi ghi. Tồn, lý do và biến động kho commit
+        delta là lượng tăng hoặc giảm có dấu. Kiểm tra số dư mới khi ghi. onHand tối đa
+        1.000.000, vượt thì 422 ở delta. Tồn, lý do và biến động kho commit
         cùng nhau. Không đổi reserved hay doanh số. Nếu chưa rõ kết quả, đối soát trước khi gửi tiếp, không
         tự thử lại lệnh cộng trừ.
       parameters:
@@ -1739,6 +1750,9 @@ paths:
                 balance:
                   skuId: 41
                   code: G41
+                  productName: Giày đá bóng
+                  color: Trắng
+                  size: '41'
                   onHand: 7
                   reserved: 2
                   available: 5
@@ -2774,6 +2788,9 @@ components:
       required:
         - skuId
         - code
+        - productName
+        - color
+        - size
         - onHand
         - reserved
         - available
@@ -2783,6 +2800,17 @@ components:
         code:
           type: string
           pattern: \S
+        productName:
+          type: string
+          pattern: \S
+        color:
+          type:
+            - string
+            - 'null'
+        size:
+          type:
+            - string
+            - 'null'
         onHand:
           type: integer
           minimum: 0
@@ -2801,11 +2829,14 @@ components:
       properties:
         delta:
           type: integer
+          minimum: -1000000
+          maximum: 1000000
           not:
             const: 0
         reason:
           type: string
           pattern: \S
+          maxLength: 500
     Adjustment:
       type: object
       additionalProperties: false
@@ -2823,11 +2854,14 @@ components:
           format: date-time
         delta:
           type: integer
+          minimum: -1000000
+          maximum: 1000000
           not:
             const: 0
         reason:
           type: string
           pattern: \S
+          maxLength: 500
         balance:
           $ref: '#/components/schemas/Balance'
     InventoryPage:
