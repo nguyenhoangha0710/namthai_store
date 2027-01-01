@@ -1804,8 +1804,9 @@ paths:
       x-uc: UC-08
       description: >-
         Chỉ COMPLETED. Từ 00:00 ngày đầu đến trước 00:00 ngày sau ngày cuối theo Asia/Ho_Chi_Minh. Lọc closedAt,
-        đếm phiếu riêng biệt, cộng lượng và lượng nhân đơn giá đã chốt. Ba số bằng 0 khi kỳ trống. Đầu kỳ sau
-        cuối kỳ trả 422.
+        đếm phiếu riêng biệt, cộng lượng và lượng nhân đơn giá đã chốt. Ba số bằng 0 khi kỳ trống. Ngày viết
+        dạng YYYY-MM-DD và phải có thật, thiếu hoặc sai trả 422 kèm tên trường. Đầu kỳ sau cuối kỳ trả 422 ở
+        toDate. Không giới hạn độ dài kỳ. Ngày chưa tới tính là 0.
       parameters:
         - $ref: '#/components/parameters/BackgroundLoad'
         - in: query
