@@ -11,6 +11,7 @@ import { useCheckout } from '../features/checkout/checkout-provider.tsx';
 import { ApiError, hasCode, isUnknownOutcome } from '../shared/api/errors.ts';
 import type { ItemConflict, Product } from '../shared/api/schema';
 import { ButtonLink } from '../shared/ui/button.tsx';
+import { Icon } from '../shared/ui/icon.tsx';
 import { Loading, LoadError, Message } from '../shared/ui/message.tsx';
 import { Notice } from '../shared/ui/notice.tsx';
 import { usePageTitle } from '../shared/ui/page-title.ts';
@@ -163,7 +164,7 @@ function Toast({ outcome, onClose }: ToastProps) {
         {text ?? <Link to="/gio-hang">Xem giỏ hàng</Link>}
       </Notice>
       <button type="button" aria-label="Đóng thông báo" onClick={onClose}>
-        ×
+        <Icon name="close" />
       </button>
     </div>
   );

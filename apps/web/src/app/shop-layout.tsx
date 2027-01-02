@@ -6,7 +6,9 @@ import { childrenOf } from '../features/catalog/product-view.ts';
 import { useTaxonomy } from '../features/catalog/queries.ts';
 import type { Account, Category } from '../shared/api/schema';
 import { SHOP } from '../shared/shop.ts';
+import { Icon, type IconName } from '../shared/ui/icon.tsx';
 import { Notice } from '../shared/ui/notice.tsx';
+import { useScrolled } from '../shared/ui/use-scrolled.ts';
 import { Logo } from './logo.tsx';
 import { SearchForm } from './search-form.tsx';
 import { useSignOut } from './use-sign-out.ts';
@@ -25,48 +27,79 @@ export function ShopLayout({ outlet = <Outlet /> }: ShopLayoutProps) {
   const { data: taxonomy } = useTaxonomy();
   const { data: cart } = useCart();
   const { signOut, failed } = useSignOut();
+  const scrolled = useScrolled(0.7);
   const roots = childrenOf(taxonomy?.categories ?? [], null);
-  const count = cart?.items.length ? ` (${cart.items.length})` : '';
-  const overVideo = pathname === '/' && !menuOpen;
+  const atHome = pathname === '/' && !menuOpen;
+  const overVideo = atHome && !scrolled;
   const categoryLinks = <CategoryLinks roots={roots} />;
-  const accountLinks = (
-    <AccountLinks account={account} count={count} onSignOut={() => void signOut()} />
-  );
+  const destinations = destinationsFor(account);
 
   return (
     <div className="shop">
       <a className="skip" href="#noi-dung">
         Tới nội dung
       </a>
-      <header className={overVideo ? 'header header-over' : 'header'}>
+      <header
+        className={['header', atHome && 'header-home', overVideo && 'header-over']
+          .filter(Boolean)
+          .join(' ')}
+      >
         <BackButton />
         <Logo />
         <nav className="header-nav wide-only" aria-label="Danh mục">
           <Link to="/san-pham">Tất cả</Link>
           {categoryLinks}
         </nav>
-        <div className="wide-only">
-          <SearchForm />
-        </div>
-        <div className="header-account wide-only">{accountLinks}</div>
-        <div className="header-account narrow-only">
-          {account?.role !== 'ADMIN' && <Link to="/gio-hang">Giỏ{count}</Link>}
+        <SearchForm />
+        <div className="header-icons">
+          {account?.role !== 'ADMIN' && <CartLink count={cart?.items.length ?? 0} />}
+          {destinations.map(({ to, label, icon }) => (
+            <Link
+              key={to}
+              to={to}
+              className="icon-button wide-only"
+              aria-label={label}
+              title={label}
+            >
+              <Icon name={icon} />
+            </Link>
+          ))}
+          {account && (
+            <button
+              type="button"
+              className="icon-button wide-only"
+              aria-label="Đăng xuất"
+              title="Đăng xuất"
+              onClick={() => void signOut()}
+            >
+              <Icon name="signOut" />
+            </button>
+          )}
           <button
             type="button"
-            className="link"
+            className="icon-button narrow-only"
+            aria-label={menuOpen ? 'Đóng menu' : 'Mở menu'}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
           >
-            {menuOpen ? 'Đóng' : 'Menu'}
+            <Icon name={menuOpen ? 'close' : 'menu'} />
           </button>
         </div>
       </header>
       {menuOpen && (
         <nav className="menu narrow-only" aria-label="Menu">
-          <SearchForm />
           <Link to="/san-pham">Tất cả sản phẩm</Link>
           {categoryLinks}
-          {accountLinks}
+          {destinations.map(({ to, label, icon }) => (
+            <Link key={to} to={to}>
+              <Icon name={icon} /> {label}
+            </Link>
+          ))}
+          {account && (
+            <button type="button" className="link" onClick={() => void signOut()}>
+              <Icon name="signOut" /> Đăng xuất
+            </button>
+          )}
         </nav>
       )}
       {failed && (
@@ -89,8 +122,8 @@ function BackButton() {
   // The first page of a visit has nothing of the shop to go back to.
   const back = () => void (key === 'default' ? navigate('/san-pham') : navigate(-1));
   return (
-    <button type="button" className="link header-back" onClick={back}>
-      <span aria-hidden="true">‹</span> Quay lại
+    <button type="button" className="icon-button header-back" aria-label="Quay lại" onClick={back}>
+      <Icon name="back" />
     </button>
   );
 }
@@ -105,27 +138,27 @@ function CategoryLinks({ roots }: { readonly roots: readonly Category[] }) {
   ));
 }
 
-type AccountLinksProps = {
-  readonly account: Account | undefined;
-  readonly count: string;
-  readonly onSignOut: () => void;
-};
+type Destination = { readonly to: string; readonly label: string; readonly icon: IconName };
 
-function AccountLinks({ account, count, onSignOut }: AccountLinksProps) {
-  const isAdmin = account?.role === 'ADMIN';
+function destinationsFor(account: Account | undefined): readonly Destination[] {
+  if (!account) return [{ to: '/dang-nhap', label: 'Đăng nhập', icon: 'user' }];
+  return account.role === 'ADMIN'
+    ? [{ to: '/quan-tri/phieu', label: 'Trang quản trị', icon: 'admin' }]
+    : [{ to: '/phieu-cua-toi', label: 'Phiếu của tôi', icon: 'receipt' }];
+}
+
+function CartLink({ count }: { readonly count: number }) {
+  const label = count > 0 ? `Giỏ hàng, ${count} loại` : 'Giỏ hàng';
   return (
-    <>
-      {isAdmin && <Link to="/quan-tri/phieu">Trang quản trị</Link>}
-      {!isAdmin && <Link to="/gio-hang">Giỏ hàng{count}</Link>}
-      {account && !isAdmin && <Link to="/phieu-cua-toi">Phiếu của tôi</Link>}
-      {account ? (
-        <button type="button" className="link" onClick={onSignOut}>
-          Đăng xuất
-        </button>
-      ) : (
-        <Link to="/dang-nhap">Đăng nhập</Link>
+    <Link to="/gio-hang" className="icon-button" aria-label={label} title="Giỏ hàng">
+      <Icon name="cart" />
+      {count > 0 && (
+        // A new key starts the small jump again whenever the number changes.
+        <span key={count} className="badge" aria-hidden="true">
+          {count > 99 ? '99+' : count}
+        </span>
       )}
-    </>
+    </Link>
   );
 }
 
@@ -144,10 +177,16 @@ function Footer({ roots }: { readonly roots: readonly Category[] }) {
       </section>
       <section>
         <h2>Liên hệ</h2>
-        <p>
-          <a href={SHOP.zalo}>Zalo {SHOP.phone}</a>
-          <a href={SHOP.facebook}>Facebook</a>
-          <a href={SHOP.tiktok}>TikTok</a>
+        <p className="footer-links">
+          <a href={SHOP.zalo}>
+            <Icon name="chat" /> Zalo {SHOP.phone}
+          </a>
+          <a href={SHOP.facebook}>
+            <Icon name="facebook" /> Facebook
+          </a>
+          <a href={SHOP.tiktok}>
+            <Icon name="tiktok" /> TikTok
+          </a>
         </p>
       </section>
     </footer>

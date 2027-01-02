@@ -26,9 +26,9 @@ export function ProductCard({ product, categoryName }: ProductCardProps) {
           <span className={inStock ? 'card-stock' : 'card-stock card-stock-out'}>
             {inStock ? 'Còn hàng' : 'Hết hàng'}
           </span>
-          <strong>{product.name}</strong>
-          {categoryName && <span className="card-category">{categoryName}</span>}
-          {price !== undefined && <strong>Từ {formatVnd(price)}</strong>}
+          <strong className="card-name">{product.name}</strong>
+          {categoryName && <span className="card-category wide-only">{categoryName}</span>}
+          {price !== undefined && <strong className="card-price">Từ {formatVnd(price)}</strong>}
         </span>
       </Link>
       {pictures.length > 0 && (

@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { toQuery } from '../shared/api/http.ts';
+import { Icon } from '../shared/ui/icon.tsx';
 
 /** Searches the whole shop by name. The result lives in the address, so it can be shared. */
 export function SearchForm() {
@@ -22,9 +23,12 @@ export function SearchForm() {
         name="q"
         defaultValue={current}
         maxLength={200}
-        placeholder="Tìm theo tên sản phẩm"
+        placeholder="Tìm sản phẩm"
         aria-label="Tìm theo tên sản phẩm"
       />
+      <button type="submit" aria-label="Tìm" title="Tìm">
+        <Icon name="search" />
+      </button>
     </form>
   );
 }
