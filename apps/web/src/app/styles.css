@@ -614,9 +614,17 @@ form {
   object-fit: cover;
   object-position: 53% 50%;
 }
-.hero-picture {
+.hero video {
+  opacity: 0;
+  pointer-events: none;
+}
+.hero .hero-first {
   z-index: 1;
   opacity: 0;
+}
+.hero[data-shown='first'] .hero-first,
+.hero[data-shown='video'] video {
+  opacity: 1;
 }
 .hero::after {
   content: '';
@@ -701,7 +709,7 @@ form {
   text-align: center;
   text-transform: uppercase;
 }
-.hero-still :is(h1, p, .hero-picture, .hero-shade) {
+.hero-still :is(h1, p, .hero-shade) {
   opacity: 1;
 }
 @media (max-aspect-ratio: 2/3) {
