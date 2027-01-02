@@ -55,7 +55,7 @@ test('AT-28, AT-43: keeps what was bought while the catalog changes', options, a
   });
   assert.ok(Math.abs(Date.now() - Date.parse(before.createdAt)) < 60_000);
   await admin.patchProduct(1, { name: 'Tên mới', images: [] });
-  await admin.patchSku(g41, { code: 'G41B', color: 'đen', priceVnd: 550_000 });
+  await admin.patchSku(g41, { code: 'G41B', priceVnd: 550_000 });
   assert.deepEqual(await nam.ticket(1), before);
   const { body } = await admin.confirm(1);
   assert.deepEqual(await nam.ticket(1), {

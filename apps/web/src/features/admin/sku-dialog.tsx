@@ -7,7 +7,7 @@ import { SelectField, TextField } from '../../shared/ui/field.tsx';
 import { Notice } from '../../shared/ui/notice.tsx';
 import { explain, fieldError, refusedField } from './explain.ts';
 import { type SaleStatus, useDeleteSku, useSaveSku } from './queries.ts';
-import { nextSkuStatuses, SALE_LABEL } from './rules.ts';
+import { isVariantFixed, nextSkuStatuses, SALE_LABEL } from './rules.ts';
 
 type SkuDialogProps = {
   readonly product: AdminProduct;
@@ -24,6 +24,7 @@ export function SkuDialog({ product, sku, onDone, onClose }: SkuDialogProps) {
   const [priceMissing, setPriceMissing] = useState(false);
   const busy = save.isPending || remove.isPending;
   const error = save.error ?? remove.error;
+  const fixed = isVariantFixed(sku?.status, product.status);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -76,6 +77,7 @@ export function SkuDialog({ product, sku, onDone, onClose }: SkuDialogProps) {
             defaultValue={sku?.color ?? ''}
             maxLength={50}
             placeholder="Không có"
+            readOnly={fixed}
             error={fieldError(error, 'color')}
           />
           <TextField
@@ -84,6 +86,7 @@ export function SkuDialog({ product, sku, onDone, onClose }: SkuDialogProps) {
             defaultValue={sku?.size ?? ''}
             maxLength={50}
             placeholder="Không có"
+            readOnly={fixed}
             error={fieldError(error, 'size')}
           />
           <TextField
@@ -102,6 +105,12 @@ export function SkuDialog({ product, sku, onDone, onClose }: SkuDialogProps) {
             ))}
           </SelectField>
         </div>
+        {fixed && (
+          <p className="field-hint">
+            Khách đã có thể chọn loại này nên không đổi màu, size. Gõ sai thì ngừng bán SKU này và
+            thêm SKU mới.
+          </p>
+        )}
         <Button type="submit" wide disabled={busy}>
           {save.isPending ? 'Đang lưu…' : 'Lưu SKU'}
         </Button>

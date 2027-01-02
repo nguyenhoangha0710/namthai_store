@@ -1,6 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { listUnits, nextSkuStatuses, readQuantity } from '../../src/features/admin/rules.ts';
+import {
+  isVariantFixed,
+  listUnits,
+  nextSkuStatuses,
+  readQuantity,
+} from '../../src/features/admin/rules.ts';
 import { loginPath, pageAfterLogin } from '../../src/features/auth/next-page.ts';
 import { formatMoment, formatVnd, parseVnd, vietnamDay } from '../../src/shared/format.ts';
 
@@ -41,4 +46,12 @@ test('names every line of a ticket', () => {
   const line = (quantity, code) => ({ quantity, code });
   assert.equal(listUnits([line(1, 'K')]), '1 K');
   assert.equal(listUnits([line(2, 'G41'), line(1, 'K'), line(3, 'T')]), '2 G41, 1 K và 3 T');
+});
+
+test('color and size are fixed once customers could choose the SKU', () => {
+  assert.equal(isVariantFixed(undefined, 'ACTIVE'), false);
+  assert.equal(isVariantFixed('DRAFT', 'ACTIVE'), false);
+  assert.equal(isVariantFixed('ACTIVE', 'DRAFT'), false);
+  assert.equal(isVariantFixed('ACTIVE', 'ACTIVE'), true);
+  assert.equal(isVariantFixed('STOPPED', 'STOPPED'), true);
 });

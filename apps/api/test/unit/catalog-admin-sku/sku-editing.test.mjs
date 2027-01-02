@@ -73,3 +73,22 @@ test('AT-50: a new SKU gets an empty balance in the same unit of work', async ()
   assert.equal(units, 1);
   assert.deepEqual([created.skuId, created.productId, created.available], [41, 1, 0]);
 });
+
+test('CAT-Q18: a variant customers could choose keeps its color and size', async () => {
+  for (const status of ['ACTIVE', 'STOPPED']) {
+    const { editor, calls } = editorOf(product({ skus: [sku(41, status), sku(43)] }));
+    await assert.rejects(editor.updateSku(41, { size: '42' }), InvalidCatalogStateError);
+    await assert.rejects(editor.updateSku(41, { color: null }), InvalidCatalogStateError);
+    assert.deepEqual(calls, []);
+  }
+});
+
+test('CAT-Q18: the same variant, a draft SKU and a draft product are still editable', async () => {
+  const same = editorOf(product());
+  await same.editor.updateSku(41, { color: 'trắng', size: '41', priceVnd: 1 });
+  const draftSku = editorOf(product({ skus: [sku(41), sku(42, 'DRAFT')] }));
+  await draftSku.editor.updateSku(42, { size: '43' });
+  const draftProduct = editorOf(product({ status: 'DRAFT' }));
+  await draftProduct.editor.updateSku(41, { size: '43' });
+  for (const { calls } of [same, draftSku, draftProduct]) assert.equal(calls.length, 1);
+});

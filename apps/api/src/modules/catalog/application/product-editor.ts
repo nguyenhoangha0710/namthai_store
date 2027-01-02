@@ -1,6 +1,6 @@
 import type { ProductChanges, ProductDetails, Sku } from '../domain/product';
 import { assertProductTransition, assertSkuTransition } from '../domain/sale-status';
-import type { NewSku, SkuChanges } from '../domain/sku';
+import { assertVariantKept, type NewSku, type SkuChanges } from '../domain/sku';
 import { type LockedProduct, type ProductStore, SkuCodeTakenError } from './ports/product-store';
 
 export class CatalogNotFoundError extends Error {}
@@ -40,6 +40,7 @@ export class ProductEditor {
     const { productId, product, sku } = await this.lockSku(skuId);
     const status = changes.status ?? sku.status;
     assertSkuTransition(sku.status, status, product.status);
+    assertVariantKept(sku, changes, product.status);
     const newCode = code === sku.code ? undefined : code;
     if (newCode !== undefined) await this.assertCodeUnused(newCode);
     await this.store.updateSku(skuId, {
