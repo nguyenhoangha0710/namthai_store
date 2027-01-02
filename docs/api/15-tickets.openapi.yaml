@@ -2055,7 +2055,7 @@ components:
             trắng hai đầu.
         password:
           type: string
-          minLength: 15
+          minLength: 8
           maxLength: 128
           writeOnly: true
           description: Đếm theo điểm mã Unicode, tính cả khoảng trắng. Giữ nguyên chuỗi.

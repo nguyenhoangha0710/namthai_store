@@ -7,7 +7,7 @@ import {
 } from '../../../dist/modules/identity/domain/account.js';
 
 const email = 'nam@example.com';
-const password = 'a'.repeat(15);
+const password = 'a'.repeat(8);
 const rejects = (field, ...input) =>
   assert.throws(() => assertValidRegistration(...input), { field });
 
@@ -46,17 +46,17 @@ test('email must look like name@domain.tld with at most 254 characters after tri
   }
 });
 
-test('IDN-Q2: password length is 15 to 128 code points and spaces count', () => {
+test('IDN-Q2: password length is 8 to 128 code points and spaces count', () => {
   for (const valid of [
     password,
-    ' '.repeat(15),
+    ' '.repeat(8),
     'a'.repeat(128),
-    '😀'.repeat(15),
+    '😀'.repeat(8),
     '😀'.repeat(128),
   ]) {
     assert.doesNotThrow(() => assertValidRegistration(email, valid));
   }
-  for (const invalid of ['a'.repeat(14), 'a'.repeat(129), '😀'.repeat(14), '😀'.repeat(129)]) {
+  for (const invalid of ['a'.repeat(7), 'a'.repeat(129), '😀'.repeat(7), '😀'.repeat(129)]) {
     rejects('password', email, invalid);
   }
 });

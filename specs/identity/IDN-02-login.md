@@ -12,7 +12,7 @@ Tính năng này tạo phần dùng chung cho IDN-03, IDN-04 và IDN-06: bảng 
 
 Tra [OpenAPI](../../docs/api/15-tickets.openapi.yaml) tại login, Credentials, Login, InvalidCredentials và WriteGuard.
 
-1. Presentation kiểm tra theo thứ tự nguồn gửi (403), media type (415), JSON và trường thừa (400). Sau đó kiểm tra email rồi password. Email sai dạng hoặc password rỗng, thiếu, sai kiểu trả 422 kèm `field`. Không áp mức tối thiểu 15 ký tự khi đăng nhập.
+1. Presentation kiểm tra theo thứ tự nguồn gửi (403), media type (415), JSON và trường thừa (400). Sau đó kiểm tra email rồi password. Email sai dạng hoặc password rỗng, thiếu, sai kiểu trả 422 kèm `field`. Không áp mức tối thiểu 8 ký tự khi đăng nhập.
 2. Xét hạn mức theo IP và email_key trước khi băm. Đã hết lượt thì trả 429, kể cả khi mật khẩu đúng. Cách đếm theo IDN-Q9.
 3. Application tìm tài khoản theo email_key, xác minh mật khẩu qua cổng băm. Email không tồn tại và sai mật khẩu cùng trả 401, cùng nội dung. Không tạo phiên, không đụng cookie và phiên cũ. Cách xử lý email không tồn tại theo IDN-Q10.
 4. Đúng mật khẩu thì sinh sid và refresh token mới, ký JWT. Trong một giao dịch: thu hồi phiên cũ của trình duyệt nếu có (IDN-Q11), thêm một dòng `sessions`, thêm một dòng `refresh_tokens`. Lỗi bất kỳ bước nào thì rollback, phiên cũ còn nguyên.

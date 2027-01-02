@@ -147,9 +147,9 @@ assert response("login",200)["headers"]["Set-Cookie"]["example"].split(";")[0] !
 assert response("getMe", 401)["headers"]["WWW-Authenticate"]["example"].startswith("Bearer")
 reject(body("login")["schema"], dict(email="a@example.test", password="sample", role="ADMIN"))
 signup = body("register")["schema"]
-for size in (15, 128):
+for size in (8, 128):
     validate_schema(signup).validate(dict(email="a@example.test", password="😀" * size))
-for size in (14, 129):
+for size in (7, 129):
     reject(signup, dict(email="a@example.test", password="😀" * size))
 assert api["x-websocket"]["x-role"] == "PUBLIC" and api["x-websocket"]["x-origin"]
 

@@ -69,7 +69,7 @@ test('two simultaneous commands create one admin', options, async () => {
 
 test('fails with a hint when input, tables or the database are missing', options, async () => {
   assert.match((await bootstrap(undefined, password)).output, /NT_ADMIN_EMAIL/);
-  assert.match((await bootstrap('admin@example.com', 'short pass')).output, /NT_ADMIN_PASSWORD/);
+  assert.match((await bootstrap('admin@example.com', 'short')).output, /NT_ADMIN_PASSWORD/);
   await db.query('ALTER TABLE accounts RENAME TO accounts_hidden');
   const withoutTable = await bootstrap('admin@example.com', password);
   await db.query('ALTER TABLE accounts_hidden RENAME TO accounts');
