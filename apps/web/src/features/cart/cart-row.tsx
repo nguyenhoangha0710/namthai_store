@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import type { CartLine } from '../../shared/api/schema';
 import { formatSku, formatVnd } from '../../shared/format.ts';
+import { Icon } from '../../shared/ui/icon.tsx';
 import { ProductImage } from '../../shared/ui/product-image.tsx';
 import { Stepper } from '../../shared/ui/stepper.tsx';
 import { problemOf, type PurchaseItem } from './selection.ts';
@@ -62,12 +63,13 @@ export function CartRow({ line, selected, busy, onToggle, onQuantity, onRemove }
       <strong className="cart-amount">{formatVnd(priceVnd * quantity)}</strong>
       <button
         type="button"
-        className="link"
+        className="icon-button"
+        title="Xóa"
         disabled={busy}
         aria-label={`Xóa ${name} ${code}`}
         onClick={onRemove}
       >
-        Xóa
+        <Icon name="trash" />
       </button>
     </li>
   );

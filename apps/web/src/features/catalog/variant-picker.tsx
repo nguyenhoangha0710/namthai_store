@@ -1,6 +1,7 @@
 import type { Product, SkuView } from '../../shared/api/schema';
 import { formatVnd } from '../../shared/format.ts';
 import { Button } from '../../shared/ui/button.tsx';
+import { Icon } from '../../shared/ui/icon.tsx';
 import { ProductImage } from '../../shared/ui/product-image.tsx';
 import { Stepper } from '../../shared/ui/stepper.tsx';
 import {
@@ -52,7 +53,7 @@ export function VariantPicker({ readOnly, busy, onBuy, onAdd, ...fields }: Varia
             Mua ngay
           </Button>
           <Button look="line" wide disabled={!ready || busy} onClick={onAdd}>
-            {busy ? 'Đang thêm…' : 'Thêm vào giỏ'}
+            <Icon name="cartAdd" /> {busy ? 'Đang thêm…' : 'Thêm vào giỏ'}
           </Button>
         </div>
       )}

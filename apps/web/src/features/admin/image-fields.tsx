@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import type { AdminSku, Image } from '../../shared/api/schema';
 import { Button } from '../../shared/ui/button.tsx';
 import { SelectField, TextField } from '../../shared/ui/field.tsx';
+import { Icon } from '../../shared/ui/icon.tsx';
 import { ProductImage } from '../../shared/ui/product-image.tsx';
 import { colorsOf } from '../catalog/product-view.ts';
 import type { PictureUpload } from './use-picture-upload.ts';
@@ -73,29 +74,32 @@ export function ImageFields({ images, skus, upload, error, onChange }: ImageFiel
             <div className="image-buttons">
               <button
                 type="button"
-                className="link"
+                className="icon-button"
+                title="Lên"
                 disabled={index === 0}
                 aria-label={`Đưa ảnh ${index + 1} lên`}
                 onClick={() => move(index, -1)}
               >
-                Lên
+                <Icon name="up" />
               </button>
               <button
                 type="button"
-                className="link"
+                className="icon-button"
+                title="Xuống"
                 disabled={index === images.length - 1}
                 aria-label={`Đưa ảnh ${index + 1} xuống`}
                 onClick={() => move(index, 1)}
               >
-                Xuống
+                <Icon name="down" />
               </button>
               <button
                 type="button"
-                className="link"
+                className="icon-button"
+                title="Xóa"
                 aria-label={`Xóa ảnh ${index + 1}`}
                 onClick={() => onChange(images.filter((image) => image.key !== key))}
               >
-                Xóa
+                <Icon name="trash" />
               </button>
             </div>
           </div>
@@ -119,10 +123,11 @@ export function ImageFields({ images, skus, upload, error, onChange }: ImageFiel
             }}
           />
           <Button look="line" disabled={!!progress} onClick={() => picker.current?.click()}>
+            <Icon name="picture" />{' '}
             {progress ? `Đang tải ảnh ${progress.done + 1}/${progress.total}…` : 'Chọn ảnh từ máy'}
           </Button>
           <button type="button" className="link" onClick={() => onChange([...images, toDraft('')])}>
-            Dán link ảnh
+            <Icon name="link" /> Dán link ảnh
           </button>
         </div>
       )}

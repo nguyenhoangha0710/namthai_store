@@ -6,11 +6,12 @@ import { type ProductFilter, useProducts, useTaxonomy } from '../features/catalo
 import { toQuery } from '../shared/api/http.ts';
 import { formatVnd } from '../shared/format.ts';
 import { Button } from '../shared/ui/button.tsx';
+import { Icon } from '../shared/ui/icon.tsx';
 import { Loading, LoadError, Message } from '../shared/ui/message.tsx';
 import { Pagination, readId, readPage } from '../shared/ui/pagination.tsx';
 import { usePageTitle } from '../shared/ui/page-title.ts';
 
-const PAGE_SIZE = 9;
+const PAGE_SIZE = 12;
 
 export function ProductsPage() {
   const [params, setParams] = useSearchParams();
@@ -81,7 +82,7 @@ export function ProductsPage() {
             <div className="chips">
               <span className="narrow-only">
                 <Button look="line" onClick={() => setFiltersOpen(true)}>
-                  Bộ lọc
+                  <Icon name="filter" /> Bộ lọc
                 </Button>
               </span>
               {chips.map(({ label, without }) => (
@@ -92,7 +93,7 @@ export function ProductsPage() {
                   aria-label={`Bỏ ${label}`}
                   onClick={() => apply(without)}
                 >
-                  {label} ×
+                  {label} <Icon name="close" />
                 </button>
               ))}
               {clearButton}

@@ -4,6 +4,7 @@ import { formatVnd } from '../../shared/format.ts';
 import { SHOP } from '../../shared/shop.ts';
 import { Button } from '../../shared/ui/button.tsx';
 import { Dialog } from '../../shared/ui/dialog.tsx';
+import { Icon } from '../../shared/ui/icon.tsx';
 import { ProductImage } from '../../shared/ui/product-image.tsx';
 import { canBuy, colorPicture, findSku, imagesFor, missingPart } from './product-view.ts';
 import { Price, VariantFields } from './variant-picker.tsx';
@@ -20,10 +21,17 @@ export function BuyBar({ skus, onOpen }: BuyBarProps) {
   const soldOut = !skus.some(canBuy);
   return (
     <div className="buy-bar">
-      <a href={SHOP.zalo}>Hỏi Zalo</a>
-      <Button look="line" wide disabled={soldOut} onClick={() => onOpen('add')}>
-        Thêm vào giỏ
-      </Button>
+      <a href={SHOP.zalo}>
+        <Icon name="chat" /> Hỏi Zalo
+      </a>
+      <button
+        type="button"
+        aria-label="Thêm vào giỏ"
+        disabled={soldOut}
+        onClick={() => onOpen('add')}
+      >
+        <Icon name="cartAdd" /> Thêm giỏ
+      </button>
       <Button wide disabled={soldOut} onClick={() => onOpen('buy')}>
         {soldOut ? 'Hết hàng' : 'Mua ngay'}
       </Button>
@@ -52,7 +60,7 @@ export function VariantSheet(props: VariantSheetProps) {
   return (
     <Dialog sheet title={`Chọn ${parts ?? 'số lượng'}`} busy={busy} onClose={onClose}>
       <button type="button" className="sheet-close" aria-label="Đóng" onClick={onClose}>
-        ×
+        <Icon name="close" />
       </button>
       <div className="sheet-head">
         <ProductImage src={own ?? imagesFor(product)[0]} />

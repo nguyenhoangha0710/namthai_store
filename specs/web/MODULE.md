@@ -28,6 +28,8 @@ Guard trên web chỉ để dẫn đúng trang. Backend vẫn kiểm tra quyền
 - Đổi tài khoản thì xóa dữ liệu riêng và bỏ phản hồi về muộn.
 - Thử lại một lần đặt mua giữ nguyên khóa và nội dung. Thêm giỏ và điều chỉnh tồn không bao giờ tự gửi lại.
 - Bộ lọc và số trang nằm trong URL. Đổi bộ lọc thì về trang 1.
+- Nút chỉ có icon phải có `aria-label` và `title`. Icon vẽ bằng SVG trong `shared/ui/icon.tsx`, không thêm thư viện.
+- Hàng nhóm sản phẩm và dải sản phẩm chạy chỉ có trên điện thoại. Dải dừng khi rê chuột, chạm hoặc chọn bằng bàn phím, và đứng yên khi máy bật giảm chuyển động.
 - Giao diện chạy từ 360 px. Bảng quản trị thành thẻ trên điện thoại.
 
 ## 4. Đề xuất chờ chủ dự án chốt
