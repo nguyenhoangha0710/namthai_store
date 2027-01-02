@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useMedia } from '../shared/ui/use-media';
 
 const ENTER_MS = 900;
 const HOLD_MS = 3000;
@@ -8,31 +9,54 @@ const ENTERED = ENTER_MS / TOTAL_MS;
 const LEAVING = (ENTER_MS + HOLD_MS) / TOTAL_MS;
 const PLAYBACK_RATE = 0.85;
 
+type Clip = { readonly video: string; readonly first: string; readonly last: string };
+
+const WIDE: Clip = {
+  video: '/media/phan-dau.mp4',
+  first: '/media/phan-dau-dau.jpg',
+  last: '/media/phan-dau-cuoi.jpg',
+};
+// The same kick, framed for a phone. Cutting the wide video to that shape loses the player.
+const TALL: Clip = {
+  video: '/media/phan-dau-doc.mp4',
+  first: '/media/phan-dau-doc-dau.jpg',
+  last: '/media/phan-dau-doc-cuoi.jpg',
+};
+
 /**
  * The ball is kicked, the picture stops, the name flies to the middle and stays three seconds,
- * then the video starts again. People who ask for less motion see the last picture with the name.
+ * then the video starts again. Where motion is unwanted or the browser refuses to play, as an
+ * iPhone saving power does, the last picture shows with the name.
  */
 export function HomeHero() {
   const root = useRef<HTMLElement>(null);
+  const clip = useMedia('(max-aspect-ratio: 2/3)') ? TALL : WIDE;
+  const calm = useMedia('(prefers-reduced-motion: reduce)');
+  const [refused, setRefused] = useState(false);
+  const still = calm || refused;
 
   useEffect(() => {
     const hero = root.current;
     const video = hero?.querySelector('video');
-    if (!hero || !video || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!hero || !video) return;
 
     let running: Animation[] = [];
     const stop = () => {
       for (const animation of running) animation.cancel();
       running = [];
     };
-    const replay = async () => {
-      video.currentTime = 0;
+    const play = async () => {
       try {
         await video.play();
         stop();
-      } catch {
-        // The browser refused to play. The name stays on the first picture.
+      } catch (error) {
+        // Leaving the page also interrupts playing, but is not a refusal.
+        if (error instanceof DOMException && error.name === 'NotAllowedError') setRefused(true);
       }
+    };
+    const replay = () => {
+      video.currentTime = 0;
+      void play();
     };
     const showName = () => {
       running = [...hero.querySelectorAll<HTMLElement>('[data-motion]')].map((part) =>
@@ -43,26 +67,32 @@ export function HomeHero() {
 
     video.playbackRate = PLAYBACK_RATE;
     video.addEventListener('ended', showName);
+    void play();
     return () => {
       video.removeEventListener('ended', showName);
       stop();
     };
-  }, []);
+  }, [clip, still]);
 
   return (
-    <section className="hero" ref={root} aria-label="Giới thiệu">
-      <picture>
-        <source srcSet="/media/phan-dau-cuoi.jpg" media="(prefers-reduced-motion: reduce)" />
-        <img className="hero-first" src="/media/phan-dau-dau.jpg" alt="" data-motion="first" />
-      </picture>
-      <video
-        src="/media/phan-dau.mp4"
-        poster="/media/phan-dau-dau.jpg"
-        muted
-        autoPlay
-        playsInline
-        aria-hidden="true"
+    <section className={still ? 'hero hero-still' : 'hero'} ref={root} aria-label="Giới thiệu">
+      <img
+        className="hero-picture"
+        src={still ? clip.last : clip.first}
+        alt=""
+        data-motion="first"
       />
+      {!still && (
+        <video
+          key={clip.video}
+          src={clip.video}
+          poster={clip.first}
+          muted
+          autoPlay
+          playsInline
+          aria-hidden="true"
+        />
+      )}
       <div className="hero-shade" data-motion="shade" />
       <div className="hero-name">
         <h1 data-motion="name">

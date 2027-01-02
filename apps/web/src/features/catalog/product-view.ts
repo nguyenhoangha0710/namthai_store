@@ -64,6 +64,12 @@ export function imagesFor({ images, skus }: Pictured, color?: string): string[] 
   return unique((shown.length > 0 ? shown : images).map((image) => image.imageRef));
 }
 
+/** The first picture that belongs to this color alone. */
+export function colorPicture({ images, skus }: Pictured, color: string): string | undefined {
+  const own = new Set(skus.filter((sku) => sku.color === color).map((sku) => sku.skuId));
+  return images.find(({ skuId }) => skuId !== null && own.has(skuId))?.imageRef;
+}
+
 /** One picture per color for the row under a card. Empty when there is nothing to compare. */
 export function colorPictures(product: Pick<Product, 'images' | 'skus'>): string[] {
   const own = new Set(product.images.map(({ skuId }) => skuId).filter((skuId) => skuId !== null));

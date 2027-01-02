@@ -17,6 +17,12 @@ export function nextSkuStatuses(
   return productStatus === 'DRAFT' ? ['DRAFT', 'ACTIVE', 'STOPPED'] : ['ACTIVE', 'STOPPED'];
 }
 
+/** Customers may have this color and size in a cart, so the server keeps them (CAT-Q18). */
+export const isVariantFixed = (
+  current: SaleStatus | undefined,
+  productStatus: SaleStatus,
+): boolean => current !== undefined && current !== 'DRAFT' && productStatus !== 'DRAFT';
+
 /** "2 G41 và 1 K" */
 export function listUnits(lines: readonly Pick<TicketLine, 'quantity' | 'code'>[]): string {
   const units = lines.map(({ quantity, code }) => `${quantity} ${code}`);

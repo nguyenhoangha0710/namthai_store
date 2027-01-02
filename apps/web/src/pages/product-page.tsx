@@ -1,11 +1,12 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { loginPath } from '../features/auth/next-page.ts';
 import { useAccount } from '../features/auth/session-context.tsx';
 import { useAddToCart } from '../features/cart/queries.ts';
 import { type Choice, findSku, firstChoice, imagesFor } from '../features/catalog/product-view.ts';
 import { useProduct, useTaxonomy } from '../features/catalog/queries.ts';
-import { VariantPicker } from '../features/catalog/variant-picker.tsx';
+import { Price, VariantPicker } from '../features/catalog/variant-picker.tsx';
+import { BuyBar, type Purpose, VariantSheet } from '../features/catalog/variant-sheet.tsx';
 import { useCheckout } from '../features/checkout/checkout-provider.tsx';
 import { ApiError, hasCode, isUnknownOutcome } from '../shared/api/errors.ts';
 import type { ItemConflict, Product } from '../shared/api/schema';
@@ -14,6 +15,7 @@ import { Loading, LoadError, Message } from '../shared/ui/message.tsx';
 import { Notice } from '../shared/ui/notice.tsx';
 import { usePageTitle } from '../shared/ui/page-title.ts';
 import { ProductImage } from '../shared/ui/product-image.tsx';
+import { useMedia } from '../shared/ui/use-media.ts';
 
 export function ProductPage() {
   const productId = Number(useParams()['productId']);
@@ -41,6 +43,8 @@ function ProductDetail({ product }: { readonly product: Product }) {
   const [choice, setChoice] = useState<Choice>(() => firstChoice(product.skus));
   const [quantity, setQuantity] = useState(1);
   const [outcome, setOutcome] = useState<Outcome>();
+  const [sheet, setSheet] = useState<Purpose>();
+  const narrow = useMedia('(max-width: 860px)');
   const account = useAccount();
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -48,6 +52,8 @@ function ProductDetail({ product }: { readonly product: Product }) {
   const openCheckout = useCheckout();
   const { data: taxonomy } = useTaxonomy();
   const sku = findSku(product.skus, choice);
+  const readOnly = account?.role === 'ADMIN';
+  const usesSheet = narrow && !readOnly;
   const category = taxonomy?.categories.find((item) => item.categoryId === product.categoryId);
 
   const choose = (next: Choice) => {
@@ -70,6 +76,7 @@ function ProductDetail({ product }: { readonly product: Product }) {
       {
         onSuccess: () => setOutcome({ title: 'Đã thêm vào giỏ', good: true }),
         onError: (error) => setOutcome(explainAdd(error)),
+        onSettled: () => setSheet(undefined),
       },
     );
   });
@@ -77,6 +84,7 @@ function ProductDetail({ product }: { readonly product: Product }) {
   const buy = asCustomer(() => {
     if (!sku) return;
     const { skuId, code, color, size, priceVnd } = sku;
+    setSheet(undefined);
     const item = { skuId, code, color, size, name: product.name, quantity };
     openCheckout({
       source: 'BUY_NOW',
@@ -85,6 +93,8 @@ function ProductDetail({ product }: { readonly product: Product }) {
       onRefused: (conflict) => setOutcome(explainRefusal(conflict)),
     });
   });
+
+  const fields = { product, choice, quantity, onChoose: choose, onQuantity: setQuantity };
 
   return (
     <>
@@ -96,21 +106,26 @@ function ProductDetail({ product }: { readonly product: Product }) {
         </div>
       )}
       <div className="container detail">
-        <Gallery key={choice.color} name={product.name} images={imagesFor(product, choice.color)} />
+        <Gallery
+          key={usesSheet ? 'all' : choice.color}
+          name={product.name}
+          label={product.skus.some(({ color }) => color !== null) ? 'Màu' : 'Ảnh'}
+          images={imagesFor(product, usesSheet ? undefined : choice.color)}
+        />
         <div className="detail-info">
           {category && <p className="muted">{category.name}</p>}
           <h1>{product.name}</h1>
-          <VariantPicker
-            skus={product.skus}
-            choice={choice}
-            quantity={quantity}
-            readOnly={account?.role === 'ADMIN'}
-            busy={addToCart.isPending}
-            onChoose={choose}
-            onQuantity={setQuantity}
-            onBuy={buy}
-            onAdd={add}
-          />
+          {usesSheet ? (
+            <Price skus={product.skus} choice={{}} />
+          ) : (
+            <VariantPicker
+              {...fields}
+              readOnly={readOnly}
+              busy={addToCart.isPending}
+              onBuy={buy}
+              onAdd={add}
+            />
+          )}
         </div>
         {product.description && (
           <section className="detail-description">
@@ -119,32 +134,79 @@ function ProductDetail({ product }: { readonly product: Product }) {
           </section>
         )}
       </div>
+      {usesSheet && (
+        <BuyBar skus={product.skus} onOpen={(purpose) => asCustomer(() => setSheet(purpose))()} />
+      )}
+      {usesSheet && sheet && (
+        <VariantSheet
+          {...fields}
+          purpose={sheet}
+          busy={addToCart.isPending}
+          onClose={() => setSheet(undefined)}
+          onConfirm={sheet === 'buy' ? buy : add}
+        />
+      )}
     </>
   );
 }
 
-type GalleryProps = { readonly name: string; readonly images: readonly string[] };
+type GalleryProps = {
+  readonly name: string;
+  /** Says what the small pictures show. */
+  readonly label: string;
+  readonly images: readonly string[];
+};
 
-function Gallery({ name, images }: GalleryProps) {
-  const [picked, setPicked] = useState(0);
-  const shown = images[picked] ?? images[0];
+/** One strip of pictures, moved by a swipe or by the small pictures below it. */
+function Gallery({ name, label, images }: GalleryProps) {
+  const strip = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(0);
+  const show = (index: number) => {
+    const { current } = strip;
+    current?.scrollTo({ left: index * current.clientWidth });
+  };
   return (
     <div className="gallery">
-      <ProductImage src={shown} alt={name} eager />
+      <div
+        className="gallery-strip"
+        ref={strip}
+        tabIndex={0}
+        role="group"
+        aria-label="Ảnh sản phẩm"
+        onScroll={({ currentTarget }) =>
+          setShown(Math.round(currentTarget.scrollLeft / currentTarget.clientWidth))
+        }
+      >
+        {images.length === 0 && <ProductImage src={null} />}
+        {images.map((image, index) => (
+          <ProductImage
+            key={image}
+            src={image}
+            alt={index === 0 ? name : `${name}, ảnh ${index + 1}`}
+            eager={index === 0}
+          />
+        ))}
+      </div>
       {images.length > 1 && (
-        <div className="gallery-row">
-          {images.map((image, index) => (
-            <button
-              key={image}
-              type="button"
-              aria-label={`Ảnh ${index + 1}`}
-              aria-pressed={image === shown}
-              onClick={() => setPicked(index)}
-            >
-              <ProductImage src={image} />
-            </button>
-          ))}
-        </div>
+        <>
+          <p className="gallery-count narrow-only" aria-hidden="true">
+            {shown + 1}/{images.length}
+          </p>
+          <p className="label narrow-only">{label}</p>
+          <div className="gallery-row">
+            {images.map((image, index) => (
+              <button
+                key={image}
+                type="button"
+                aria-label={`Ảnh ${index + 1}`}
+                aria-pressed={index === shown}
+                onClick={() => show(index)}
+              >
+                <ProductImage src={image} />
+              </button>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );

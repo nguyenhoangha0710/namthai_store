@@ -67,5 +67,6 @@ Chủ dự án duyệt ngày 2027-01-01. Mỗi dòng là chỗ tài liệu từn
 | CAT-Q15 | Hai admin sửa cùng một mẫu, hợp đồng không có số phiên bản | Người lưu sau ghi đè, chỉ trên những trường đã gửi. Không báo xung đột |
 | CAT-Q16 | Xóa SKU nháp có ảnh gắn riêng, tài liệu chỉ ghi “dọn dữ liệu phụ” | Xóa luôn các ảnh gắn riêng với SKU đó khỏi mẫu. Ảnh chung giữ nguyên |
 | CAT-Q17 | Danh sách quản trị chưa lọc được theo danh mục. Chủ dự án yêu cầu thêm ngày 2027-01-01 | `listAdminProducts` nhận `categoryId`, tính cả danh mục con như trang bán hàng. OpenAPI đã thêm tham số này |
+| CAT-Q18 | Giỏ và phiếu trỏ tới SKU, nên đổi 41 thành 42 làm khách đặt nhầm size (A1 trong `docs/reviews/storefront-readiness.md`). Chủ dự án duyệt ngày 2027-01-02 | SKU đã rời DRAFT trong mẫu đã từng mở bán thì giữ nguyên màu và size, đổi thì trả 409 INVALID_CATALOG_STATE. Gửi lại đúng màu, size hoặc chỉ khác hoa thường thì được. Cần loại khác thì ngừng SKU cũ và tạo SKU mới |
 
 Câu hỏi về giá trước khi chọn size và đổi màu làm mất size (DR Q-03) chỉ ảnh hưởng giao diện, để lại cho CAT-04.

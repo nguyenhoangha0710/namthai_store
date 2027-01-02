@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import { Link, Outlet, useLocation } from 'react-router';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAccount } from '../features/auth/session-context.tsx';
 import { useCart } from '../features/cart/queries.ts';
 import { childrenOf } from '../features/catalog/product-view.ts';
@@ -39,6 +39,7 @@ export function ShopLayout({ outlet = <Outlet /> }: ShopLayoutProps) {
         Tới nội dung
       </a>
       <header className={overVideo ? 'header header-over' : 'header'}>
+        <BackButton />
         <Logo />
         <nav className="header-nav wide-only" aria-label="Danh mục">
           <Link to="/san-pham">Tất cả</Link>
@@ -78,6 +79,19 @@ export function ShopLayout({ outlet = <Outlet /> }: ShopLayoutProps) {
       </main>
       <Footer roots={roots} />
     </div>
+  );
+}
+
+/** Shown by the styles only where the picture of a product takes the place of the logo. */
+function BackButton() {
+  const { key } = useLocation();
+  const navigate = useNavigate();
+  // The first page of a visit has nothing of the shop to go back to.
+  const back = () => void (key === 'default' ? navigate('/san-pham') : navigate(-1));
+  return (
+    <button type="button" className="link header-back" onClick={back}>
+      <span aria-hidden="true">‹</span> Quay lại
+    </button>
   );
 }
 

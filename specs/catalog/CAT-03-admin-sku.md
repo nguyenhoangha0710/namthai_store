@@ -4,7 +4,7 @@
 
 ## Phạm vi và phụ thuộc
 
-Admin thêm SKU cho mẫu, đổi mã, màu, size, giá và trạng thái. Nhập hàng thuộc UC-07. Cần [CAT-02](CAT-02-admin-product.md). Áp dụng CAT-Q3, Q5, Q6, Q7, Q9, Q10, Q11, Q14.
+Admin thêm SKU cho mẫu, đổi mã, màu, size, giá và trạng thái. Nhập hàng thuộc UC-07. Cần [CAT-02](CAT-02-admin-product.md). Áp dụng CAT-Q3, Q5, Q6, Q7, Q9, Q10, Q11, Q14, Q18.
 
 Tạo SKU là ca sử dụng chung ở `apps/api/src/application/`, vì phải ghi cả Catalog và Inventory trong một giao dịch.
 
@@ -15,6 +15,7 @@ Tạo SKU là ca sử dụng chung ở `apps/api/src/application/`, vì phải g
 3. `updateSku` chỉ đổi trường được gửi. Body rỗng trả 422. Gửi null cho màu hoặc size là bỏ thuộc tính đó.
 4. Đổi mã thì đóng mã cũ và cấp mã mới cùng một thời điểm trong một giao dịch. ID, số dư và các liên kết giữ nguyên. Gửi lại đúng mã hiện hành thì không ghi gì.
 5. Ngừng bán SKU ACTIVE cuối cùng của mẫu đang ACTIVE thì mẫu cũng chuyển STOPPED trong cùng giao dịch. Chuyển trạng thái sai trả 409 INVALID_CATALOG_STATE.
+6. Đổi màu hoặc size của SKU khách đã có thể chọn trả 409 INVALID_CATALOG_STATE theo CAT-Q18. Các trường khác trong cùng yêu cầu cũng không được ghi.
 
 ## Kiểm chứng
 
@@ -28,6 +29,7 @@ Tạo SKU là ca sử dụng chung ở `apps/api/src/application/`, vì phải g
 | PostgreSQL | Hai yêu cầu cùng lúc tạo một mã, và cùng lúc tạo một tổ hợp | Đúng một thành công, bên kia 409 đúng mã lỗi |
 | PostgreSQL | Hai SKU cùng thiếu size và cùng màu. “Trắng” và “trắng” | 409 VARIANT_EXISTS |
 | PostgreSQL | Mẫu có hai SKU ACTIVE, hai admin cùng lúc ngừng mỗi người một SKU | Cả hai SKU và mẫu đều STOPPED |
+| PostgreSQL + HTTP | SKU đang bán đổi 41 thành 42 kèm giá mới, rồi chỉ đổi giá | Lần đầu 409 và giữ nguyên dữ liệu. Lần sau 200 |
 | HTTP | Mở lại SKU sau đó | SKU ACTIVE, mẫu vẫn STOPPED |
 | HTTP | Giá 0, số lẻ, chữ. Mã có dấu cách ở giữa | 422 kèm tên trường |
 

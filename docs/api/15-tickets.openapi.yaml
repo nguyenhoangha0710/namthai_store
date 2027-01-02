@@ -1513,7 +1513,8 @@ paths:
       description: >-
         Giá VND. Không trùng tổ hợp màu và size trong mẫu. Không dùng lại mã đang dùng hay mã lịch sử. Khi ngừng
         bán SKU cuối, đồng thời ngừng bán mẫu đang mở. Chỉ sửa trường gửi lên. Lưu lịch sử mã, giữ ID, giỏ,
-        kho và bản chụp phiếu. Thông báo giá sau commit.
+        kho và bản chụp phiếu. Thông báo giá sau commit. SKU đã rời nháp trong mẫu đã mở bán thì không đổi màu,
+        size, trả INVALID_CATALOG_STATE.
       parameters:
         - name: skuId
           in: path

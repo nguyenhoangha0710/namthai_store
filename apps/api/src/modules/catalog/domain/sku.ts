@@ -1,5 +1,6 @@
 import { InvalidFieldError, singleLine } from '../../../shared/text';
 import type { Sku } from './product';
+import { InvalidCatalogStateError, type SaleStatus } from './sale-status';
 
 const CODE = /^[A-Z0-9][A-Z0-9._-]{0,49}$/;
 const MAX_OPTION_LENGTH = 50;
@@ -27,6 +28,23 @@ export function skuPrice(value: number): number {
     throw new InvalidFieldError('priceVnd');
   }
   return value;
+}
+
+type Variant = Pick<Sku, 'color' | 'size'>;
+
+// Carts point at a SKU, not at a color and size. Once customers could choose it, another variant
+// needs another SKU, or a cart would order what its owner never confirmed (CAT-Q18).
+export function assertVariantKept(
+  sku: Variant & Pick<Sku, 'status'>,
+  changes: Partial<Variant>,
+  productStatus: SaleStatus,
+): void {
+  if (sku.status === 'DRAFT' || productStatus === 'DRAFT') return;
+  const changed = (['color', 'size'] as const).some((field) => {
+    const next = changes[field];
+    return next !== undefined && toOptionKey(next) !== toOptionKey(sku[field]);
+  });
+  if (changed) throw new InvalidCatalogStateError();
 }
 
 // "Trắng" and "trắng" are the same variant (CAT-Q6). An option is never empty, so '' means none.

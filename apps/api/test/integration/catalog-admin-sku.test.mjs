@@ -127,6 +127,17 @@ test('CAT-Q6: one variant per product, without size and in any case', options, a
   assert.deepEqual([body.color, body.size, body.priceVnd, body.code], [null, 'M', 7, 'B']);
 });
 
+test('CAT-Q18: a SKU on sale refuses another color or size', options, async (t) => {
+  const admin = await startAdmin(t, db);
+  const { skus } = await admin.onSale({}, [{ code: 'G41', size: '41' }]);
+  const [{ skuId }] = skus;
+  const refused = [409, 'INVALID_CATALOG_STATE'];
+  assert.deepEqual(await refusal(admin.patchSku(skuId, { size: '42', priceVnd: 7 })), refused);
+  assert.deepEqual(await refusal(admin.patchSku(skuId, { color: 'Đen' })), refused);
+  const { body } = await admin.patchSku(skuId, { size: '41', priceVnd: 7 });
+  assert.deepEqual([body.size, body.priceVnd], ['41', 7]);
+});
+
 test('two admins stop the last two SKUs at once and the product stops', options, async (t) => {
   const admin = await startAdmin(t, db);
   for (let round = 0; round < 5; round += 1) {
