@@ -1,7 +1,7 @@
 import { type ComponentProps, useId } from 'react';
 import type { SkuView } from '../../shared/api/schema';
 import { formatVnd } from '../../shared/format.ts';
-import { SHOP } from '../../shared/shop.ts';
+import { ORDERING_OPEN, SHOP } from '../../shared/shop.ts';
 import { Button } from '../../shared/ui/button.tsx';
 import { Dialog } from '../../shared/ui/dialog.tsx';
 import { Icon } from '../../shared/ui/icon.tsx';
@@ -32,7 +32,7 @@ export function BuyBar({ skus, onOpen }: BuyBarProps) {
       >
         <Icon name="cartAdd" /> Thêm giỏ
       </button>
-      <Button wide disabled={soldOut} onClick={() => onOpen('buy')}>
+      <Button wide disabled={soldOut || !ORDERING_OPEN} onClick={() => onOpen('buy')}>
         {soldOut ? 'Hết hàng' : 'Mua ngay'}
       </Button>
     </div>

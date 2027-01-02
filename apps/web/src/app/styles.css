@@ -357,6 +357,13 @@ form {
   background: #fdf9ec;
   color: var(--on-gold);
 }
+.order-notice {
+  margin: 0;
+}
+.order-notice a {
+  font-weight: 600;
+  white-space: nowrap;
+}
 .notice-bad {
   border-color: #e6c3bc;
   background: #fdf6f4;

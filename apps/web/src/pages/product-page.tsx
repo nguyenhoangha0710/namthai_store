@@ -10,10 +10,12 @@ import { BuyBar, type Purpose, VariantSheet } from '../features/catalog/variant-
 import { useCheckout } from '../features/checkout/checkout-provider.tsx';
 import { ApiError, hasCode, isUnknownOutcome } from '../shared/api/errors.ts';
 import type { ItemConflict, Product } from '../shared/api/schema';
+import { ORDERING_OPEN } from '../shared/shop.ts';
 import { ButtonLink } from '../shared/ui/button.tsx';
 import { Icon } from '../shared/ui/icon.tsx';
 import { Loading, LoadError, Message } from '../shared/ui/message.tsx';
 import { Notice } from '../shared/ui/notice.tsx';
+import { OrderNotice } from '../shared/ui/order-notice.tsx';
 import { usePageTitle } from '../shared/ui/page-title.ts';
 import { ProductImage } from '../shared/ui/product-image.tsx';
 import { useMedia } from '../shared/ui/use-media.ts';
@@ -111,7 +113,10 @@ function ProductDetail({ product }: { readonly product: Product }) {
           {category && <p className="muted">{category.name}</p>}
           <h1>{product.name}</h1>
           {usesSheet ? (
-            <Price skus={product.skus} choice={{}} />
+            <>
+              <Price skus={product.skus} choice={{}} />
+              {!ORDERING_OPEN && <OrderNotice />}
+            </>
           ) : (
             <VariantPicker
               {...fields}

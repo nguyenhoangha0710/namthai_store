@@ -30,6 +30,7 @@ Guard trên web chỉ để dẫn đúng trang. Backend vẫn kiểm tra quyền
 - Bộ lọc và số trang nằm trong URL. Đổi bộ lọc thì về trang 1.
 - Nút chỉ có icon phải có `aria-label` và `title`. Icon vẽ bằng SVG trong `shared/ui/icon.tsx`, không thêm thư viện.
 - Hàng nhóm sản phẩm và dải sản phẩm chạy chỉ có trên điện thoại. Dải dừng khi rê chuột, chạm hoặc chọn bằng bàn phím, và đứng yên khi máy bật giảm chuyển động.
+- `ORDERING_OPEN` trong `shared/shop.ts` bật tắt nút Mua ngay và Đặt mua. Khi tắt, web hiện dòng liên hệ thay cho việc đặt. Khách vẫn xem hàng và thêm vào giỏ. Cờ này chỉ ở giao diện, API vẫn nhận phiếu.
 - Giao diện chạy từ 360 px. Bảng quản trị thành thẻ trên điện thoại.
 
 ## 4. Đề xuất chờ chủ dự án chốt

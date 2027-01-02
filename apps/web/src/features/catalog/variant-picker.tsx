@@ -1,7 +1,9 @@
 import type { Product, SkuView } from '../../shared/api/schema';
 import { formatVnd } from '../../shared/format.ts';
+import { ORDERING_OPEN } from '../../shared/shop.ts';
 import { Button } from '../../shared/ui/button.tsx';
 import { Icon } from '../../shared/ui/icon.tsx';
+import { OrderNotice } from '../../shared/ui/order-notice.tsx';
 import { ProductImage } from '../../shared/ui/product-image.tsx';
 import { Stepper } from '../../shared/ui/stepper.tsx';
 import {
@@ -45,11 +47,12 @@ export function VariantPicker({ readOnly, busy, onBuy, onAdd, ...fields }: Varia
     <div className="picker">
       <Price skus={product.skus} choice={choice} />
       <VariantFields {...fields} />
+      {!readOnly && !ORDERING_OPEN && <OrderNotice />}
       {readOnly ? (
         <p className="muted">Tài khoản quản trị chỉ xem hàng, không mua.</p>
       ) : (
         <div className="picker-buttons">
-          <Button wide disabled={!ready} onClick={onBuy}>
+          <Button wide disabled={!ready || !ORDERING_OPEN} onClick={onBuy}>
             Mua ngay
           </Button>
           <Button look="line" wide disabled={!ready || busy} onClick={onAdd}>
