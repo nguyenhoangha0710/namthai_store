@@ -15,9 +15,11 @@ import { findChanges } from '../features/checkout/purchase.ts';
 import { isUnknownOutcome } from '../shared/api/errors.ts';
 import type { CartLine } from '../shared/api/schema';
 import { formatSku, formatVnd } from '../shared/format.ts';
+import { ORDERING_OPEN } from '../shared/shop.ts';
 import { Button, ButtonLink } from '../shared/ui/button.tsx';
 import { Loading, LoadError, Message } from '../shared/ui/message.tsx';
 import { Notice } from '../shared/ui/notice.tsx';
+import { OrderNotice } from '../shared/ui/order-notice.tsx';
 import { usePageTitle } from '../shared/ui/page-title.ts';
 
 export function CartPage() {
@@ -123,10 +125,15 @@ export function CartPage() {
             <span>Tổng tiền</span>
             <strong>{formatVnd(totalVnd)}</strong>
           </p>
-          <Button wide disabled={lineCount === 0 || blocked || busy} onClick={buy}>
+          <Button
+            wide
+            disabled={!ORDERING_OPEN || lineCount === 0 || blocked || busy}
+            onClick={buy}
+          >
             Đặt mua
           </Button>
-          {lineCount === 0 && <p className="muted">Đánh dấu sản phẩm muốn mua.</p>}
+          {!ORDERING_OPEN && <OrderNotice />}
+          {ORDERING_OPEN && lineCount === 0 && <p className="muted">Đánh dấu sản phẩm muốn mua.</p>}
           {blocked && <p className="muted">Có dòng không đủ hàng. Giảm số lượng hoặc bỏ chọn.</p>}
         </aside>
       </div>
