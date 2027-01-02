@@ -69,7 +69,10 @@ test('reads every filter and ignores what it does not know', () => {
     maxPrice: 0,
   });
   assert.deepEqual(parsePublicFilter({}), {});
-  assert.deepEqual(parseAdminFilter({ status: 'DRAFT' }), { status: 'DRAFT' });
+  assert.deepEqual(parseAdminFilter({ status: 'DRAFT', categoryId: '3' }), {
+    status: 'DRAFT',
+    categoryId: 3,
+  });
   assert.deepEqual(parsePage({}), { page: 1, limit: 20 });
   assert.deepEqual(parsePage({ page: '3', limit: '100' }), { page: 3, limit: 100 });
 });
@@ -86,6 +89,7 @@ test('CAT-Q12: names the parameter that is wrong', () => {
     }
   }
   assert.throws(() => parseAdminFilter({ status: 'SOLD' }), invalid('status'));
+  assert.throws(() => parseAdminFilter({ categoryId: '0' }), invalid('categoryId'));
   for (const query of [{ page: '0' }, { page: '9'.repeat(20) }]) {
     assert.throws(() => parsePage(query), invalid('page'));
   }

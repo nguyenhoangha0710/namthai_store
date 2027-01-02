@@ -11,6 +11,8 @@
   ],
   "scripts": {
     "start:api": "npm run start --workspace=@nt/api",
+    "setup:local": "npm run setup:local --workspace=@nt/api",
+    "start:web": "npm run start --workspace=@nt/web",
     "build": "npm run build --workspaces",
     "test": "npm run test --workspaces",
     "typecheck": "npm run typecheck --workspaces",

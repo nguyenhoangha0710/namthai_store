@@ -10,7 +10,11 @@ export type PublicFilter = {
   readonly maxPrice?: number;
 };
 
-export type AdminFilter = { readonly nameKey?: string; readonly status?: SaleStatus };
+export type AdminFilter = {
+  readonly nameKey?: string;
+  readonly categoryId?: number;
+  readonly status?: SaleStatus;
+};
 
 export type ProductPage = { readonly products: readonly Product[]; readonly total: number };
 

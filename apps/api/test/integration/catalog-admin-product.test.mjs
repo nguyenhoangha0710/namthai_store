@@ -50,6 +50,22 @@ test('AT-18: creates a draft, lists it, reads it and renames it', options, async
   assert.equal((await admin.send('GET', '/products?status=ACTIVE')).body.total, 0);
 });
 
+test('the list filters by a category and everything below it', options, async (t) => {
+  const admin = await startAdmin(t, db);
+  await admin.product({ name: 'Giày đá bóng', categoryId: 2 });
+  await admin.product({ name: 'Giày cầu lông', categoryId: 3 });
+  await admin.product({ name: 'Băng keo', categoryId: 17 });
+  const names = async (query) =>
+    (await admin.send('GET', `/products?${query}`)).body.items.map(({ name }) => name);
+  assert.deepEqual(await names('categoryId=1'), ['Giày cầu lông', 'Giày đá bóng']);
+  assert.deepEqual(await names('categoryId=1&q=da&status=DRAFT'), ['Giày đá bóng']);
+  assert.deepEqual(await names('categoryId=999'), []);
+  assert.deepEqual(await answer(admin.send('GET', '/products?categoryId=x')), {
+    status: 422,
+    body: invalid('categoryId'),
+  });
+});
+
 test('lists that are sent replace the old ones', options, async (t) => {
   const admin = await startAdmin(t, db);
   const shared = { imageRef: '/images/a.jpg', skuId: null };
