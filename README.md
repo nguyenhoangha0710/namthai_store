@@ -43,7 +43,7 @@ Tạo admin đầu tiên một lần cho mỗi database. Chạy lại khi đã c
 
 ```powershell
 $env:NT_ADMIN_EMAIL = '<email admin>'
-$env:NT_ADMIN_PASSWORD = '<mật khẩu từ 15 ký tự>'
+$env:NT_ADMIN_PASSWORD = '<mật khẩu từ 8 ký tự>'
 npm run admin:bootstrap --workspace=@nt/api
 Remove-Item Env:NT_ADMIN_EMAIL, Env:NT_ADMIN_PASSWORD
 ```

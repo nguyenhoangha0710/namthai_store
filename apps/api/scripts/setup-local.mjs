@@ -23,7 +23,7 @@ const DATABASE = 'nt_store';
 const WEB_ORIGIN = 'http://localhost:5173';
 // Not 3000, so an API that is already open can stay open.
 const SEED_PORT = '3199';
-const MIN_PASSWORD = 15;
+const MIN_PASSWORD = 8;
 const require = createRequire(import.meta.url);
 
 let hidden = false;

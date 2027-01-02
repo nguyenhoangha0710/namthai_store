@@ -1,5 +1,5 @@
 const MAX_EMAIL_LENGTH = 254;
-const MIN_PASSWORD_LENGTH = 15;
+const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 128;
 
 // name@domain.tld without whitespace, control characters or unpaired surrogates.

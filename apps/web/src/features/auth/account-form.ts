@@ -1,7 +1,7 @@
 import { ApiError, hasCode } from '../../shared/api/errors.ts';
 import type { Credentials } from '../../shared/api/schema';
 
-export const MIN_PASSWORD = 15;
+export const MIN_PASSWORD = 8;
 
 /** Counts characters the way the server does, so an emoji is one (IDN-Q2). */
 export const isPasswordLongEnough = (password: string): boolean =>
@@ -29,7 +29,7 @@ export function explainAccountError(error: unknown): AccountProblem {
       return { general: 'Bạn đã thử quá nhiều lần. Chờ 15 phút rồi thử lại.' };
     }
     if (error.field === 'email') return { email: 'Nhập email dạng ten@tenmien.vn.' };
-    if (error.field === 'password') return { password: 'Mật khẩu cần từ 15 đến 128 ký tự.' };
+    if (error.field === 'password') return { password: 'Mật khẩu cần từ 8 đến 128 ký tự.' };
   }
   return { general: 'Shop chưa trả lời. Kiểm tra mạng rồi thử lại.' };
 }

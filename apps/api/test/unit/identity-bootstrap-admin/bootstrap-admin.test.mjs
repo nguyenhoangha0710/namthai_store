@@ -25,10 +25,10 @@ test('IDN-Q5: creates an ADMIN with the shared email rules', async () => {
   ]);
 });
 
-test('IDN-Q2: accepts 15 to 128 code points and stores nothing outside that range', async () => {
+test('IDN-Q2: accepts 8 to 128 code points and stores nothing outside that range', async () => {
   for (const [length, valid] of [
-    [14, false],
-    [15, true],
+    [7, false],
+    [8, true],
     [128, true],
     [129, false],
   ]) {

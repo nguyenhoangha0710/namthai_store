@@ -27,7 +27,7 @@ Dùng lại bảng `accounts`, quy tắc email, mật khẩu và cổng băm c�
 
 | Cấp test và mã AT | Given / When | Then |
 | --- | --- | --- |
-| Unit · IDN-Q2 | Mật khẩu 14, 15, 128, 129 điểm mã | Chỉ 15 và 128 được lưu |
+| Unit · IDN-Q2 | Mật khẩu 7, 8, 128, 129 điểm mã | Chỉ 8 và 128 được lưu |
 | PostgreSQL · AT-49 | Database trống, chạy lệnh | Đúng một ADMIN, mật khẩu được lưu dạng Argon2id |
 | PostgreSQL · IDN-Q5 | Chạy lại với email và mật khẩu khác | Bỏ qua, mã thoát 0, dòng cũ không đổi |
 | PostgreSQL · IDN-Q5 | Email đã thuộc khách, khác chữ hoa thường | Mã thoát 1, khách giữ nguyên vai trò và mật khẩu |

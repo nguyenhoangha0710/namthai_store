@@ -57,7 +57,7 @@ Mô hình logic theo [thiết kế PostgreSQL](../../docs/architecture/13-databa
 | Mã | Quy tắc | Ví dụ kiểm chứng |
 | --- | --- | --- |
 | IDN-Q1 | Lưu email đã trim. Dùng email_key = trim rồi viết thường toàn bộ cho đăng ký, đăng nhập, cấp admin và đếm lần sai. Giữ dấu chấm và +tag. | ` Nam@Example.com ` trùng `nam@example.com`. `n.am+shop@example.com` là khóa khác. |
-| IDN-Q2 | Mật khẩu mới của cả hai vai trò dài 15–128 điểm mã Unicode, tính cả khoảng trắng. Giữ nguyên chuỗi, không ép phối hợp loại ký tự. 422 INVALID_INPUT chỉ rõ email hoặc password. | Thử 14, 15, 128, 129 và emoji. Đăng nhập vẫn dùng Credentials. |
+| IDN-Q2 | Mật khẩu mới của cả hai vai trò dài 8–128 điểm mã Unicode, tính cả khoảng trắng. Giữ nguyên chuỗi, không ép phối hợp loại ký tự. 422 INVALID_INPUT chỉ rõ email hoặc password. | Thử 7, 8, 128, 129 và emoji. Đăng nhập vẫn dùng Credentials. |
 | IDN-Q3 | Theo mục 6. Chỉ thao tác xem hoặc ghi nghiệp vụ được phép do admin chủ động thực hiện mới cập nhật last_activity_at. Backend phân biệt đường gọi chủ động với tải nền. | Mở báo cáo tính là hoạt động. Tải nền, refresh, /me và WebSocket không tính. |
 | IDN-Q4 | Sau đăng nhập quay về trang sản phẩm, chọn lại từ đầu. | Không phục hồi màu, size hoặc số lượng cũ. Không tự thêm giỏ hay mua. |
 | IDN-Q5 | Lệnh riêng lấy email và mật khẩu từ môi trường. Nếu đã có admin thì bỏ qua. Nếu chưa có và trùng email khách thì báo lỗi. | Chạy lại không đặt lại mật khẩu, không chuyển vai trò. |

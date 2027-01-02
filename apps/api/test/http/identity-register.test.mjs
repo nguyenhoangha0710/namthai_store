@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { createApp } from '../../dist/bootstrap.js';
 import { startApi } from '../support.mjs';
 
-const valid = { email: 'nam@example.com', password: 'a'.repeat(15) };
+const valid = { email: 'nam@example.com', password: 'a'.repeat(8) };
 const BAD_REQUEST = { status: 400, body: { code: 'BAD_REQUEST' } };
 const CSRF_REJECTED = { status: 403, body: { code: 'CSRF_REJECTED' } };
 const invalid = (field) => ({ status: 422, body: { code: 'INVALID_INPUT', field } });
@@ -48,7 +48,7 @@ test('reports the first missing or invalid field with 422', async (t) => {
   assert.deepEqual(await api.register({}), invalid('email'));
   assert.deepEqual(await api.register({ ...valid, email: 1 }), invalid('email'));
   assert.deepEqual(await api.register({ email: valid.email }), invalid('password'));
-  assert.deepEqual(await api.register({ ...valid, password: 'a'.repeat(14) }), invalid('password'));
+  assert.deepEqual(await api.register({ ...valid, password: 'a'.repeat(7) }), invalid('password'));
 });
 
 test('IDN-Q6: counts invalid fields but not broken JSON, and ignores X-Forwarded-For', async (t) => {
