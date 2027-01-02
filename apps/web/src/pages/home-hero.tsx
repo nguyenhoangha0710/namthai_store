@@ -8,6 +8,7 @@ const TOTAL_MS = ENTER_MS + HOLD_MS + LEAVE_MS;
 const ENTERED = ENTER_MS / TOTAL_MS;
 const LEAVING = (ENTER_MS + HOLD_MS) / TOTAL_MS;
 const PLAYBACK_RATE = 0.85;
+const CHECK_MS = 1000;
 
 type Clip = { readonly video: string; readonly first: string; readonly last: string };
 
@@ -27,6 +28,9 @@ const TALL: Clip = {
  * The ball is kicked, the picture stops, the name flies to the middle and stays three seconds,
  * then the video starts again. Where motion is unwanted or the browser refuses to play, as an
  * iPhone saving power does, the last picture shows with the name.
+ *
+ * Phones pause a video by themselves when it scrolls away, the menu covers it or another app
+ * opens, and do not start it again. So the page looks once a second and goes on when it can be seen.
  */
 export function HomeHero() {
   const root = useRef<HTMLElement>(null);
@@ -41,6 +45,7 @@ export function HomeHero() {
     if (!hero || !video) return;
 
     let running: Animation[] = [];
+    let naming = false;
     const stop = () => {
       for (const animation of running) animation.cancel();
       running = [];
@@ -54,11 +59,17 @@ export function HomeHero() {
         if (error instanceof DOMException && error.name === 'NotAllowedError') setRefused(true);
       }
     };
+    const keepPlaying = () => {
+      const seen = !document.hidden && hero.getBoundingClientRect().bottom > 0;
+      if (seen && video.paused && !naming) void play();
+    };
     const replay = () => {
+      naming = false;
       video.currentTime = 0;
-      void play();
+      keepPlaying();
     };
     const showName = () => {
+      naming = true;
       running = [...hero.querySelectorAll<HTMLElement>('[data-motion]')].map((part) =>
         part.animate(FRAMES[part.dataset['motion'] as Part], { duration: TOTAL_MS, fill: 'both' }),
       );
@@ -68,7 +79,9 @@ export function HomeHero() {
     video.playbackRate = PLAYBACK_RATE;
     video.addEventListener('ended', showName);
     void play();
+    const check = setInterval(keepPlaying, CHECK_MS);
     return () => {
+      clearInterval(check);
       video.removeEventListener('ended', showName);
       stop();
     };
