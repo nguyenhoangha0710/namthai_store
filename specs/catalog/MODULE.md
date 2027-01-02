@@ -1,6 +1,6 @@
 # Catalog · Sản phẩm và SKU
 
-**Cấp 2 · CAT v1.0 · Đã chốt CAT-Q1 đến CAT-Q16** · [Quy tắc chung](../SPEC.md). Chọn đúng tính năng ở mục 3. Backend đã có CAT-01, 02, 03, 05 và 06. Giao diện web CAT-04 làm sau.
+**Cấp 2 · CAT v1.0 · Đã chốt CAT-Q1 đến CAT-Q17** · [Quy tắc chung](../SPEC.md). Chọn đúng tính năng ở mục 3. Backend đã có CAT-01, 02, 03, 05 và 06. Giao diện web CAT-04 nằm ở [Web](../web/MODULE.md).
 
 ## 1. Trách nhiệm
 
@@ -66,5 +66,6 @@ Chủ dự án duyệt ngày 2027-01-01. Mỗi dòng là chỗ tài liệu từn
 | CAT-Q14 | Đổi giá phải báo qua WebSocket sau commit, kênh này chưa có | Để WebSocket thành việc riêng sau UC-07. AT-66 và AT-69 chưa đạt trong đợt này. Khách thấy giá mới khi tải lại trang |
 | CAT-Q15 | Hai admin sửa cùng một mẫu, hợp đồng không có số phiên bản | Người lưu sau ghi đè, chỉ trên những trường đã gửi. Không báo xung đột |
 | CAT-Q16 | Xóa SKU nháp có ảnh gắn riêng, tài liệu chỉ ghi “dọn dữ liệu phụ” | Xóa luôn các ảnh gắn riêng với SKU đó khỏi mẫu. Ảnh chung giữ nguyên |
+| CAT-Q17 | Danh sách quản trị chưa lọc được theo danh mục. Chủ dự án yêu cầu thêm ngày 2027-01-01 | `listAdminProducts` nhận `categoryId`, tính cả danh mục con như trang bán hàng. OpenAPI đã thêm tham số này |
 
 Câu hỏi về giá trước khi chọn size và đổi màu làm mất size (DR Q-03) chỉ ảnh hưởng giao diện, để lại cho CAT-04.

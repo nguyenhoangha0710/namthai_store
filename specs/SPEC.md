@@ -17,6 +17,8 @@ Một backend NestJS + TypeScript theo Modular Monolith. PostgreSQL dùng chung.
 | [Orders](orders/MODULE.md) · ORD | Lần đặt, ticket, dòng chụp, chủ và trạng thái | Catalog, Cart, Inventory |
 | [Reporting](reporting/MODULE.md) · RPT | Báo cáo từ phiếu hoàn tất | Cổng đọc của Orders |
 
+Giao diện web ở `apps/web` theo [đặc tả Web](web/MODULE.md), mã WEB.
+
 Application chung phối hợp tạo SKU và thêm giỏ. Ví dụ, lấy thông tin bán từ Catalog và khả dụng từ Inventory rồi chuyển cho Cart kiểm tra tổng. Từng module ghi bảng của mình. Chỉ gọi hợp đồng công khai, không import repository hay entity nội bộ của module khác.
 
 ## 2. Tổ chức mã và dữ liệu

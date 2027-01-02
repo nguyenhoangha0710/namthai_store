@@ -7,4 +7,6 @@
 3. Áp dụng cập nhật đúng SKU theo revision. Khi mất kết nối, cảnh báo và đồng bộ lại khi nối lại. Không tự đổi lựa chọn. AT-66, AT-68, AT-69.
 4. Kiểm tra bàn phím ở 360 và 1280 px cho phần xem và chọn của AT-24. UC-01 dừng ở xác định SKU, chưa ghi giỏ hay tạo phiếu.
 
-**Còn mở** · Giá trước khi chọn size, cách xử lý size cũ khi đổi màu và bố cục wireframe theo DR Q-03.
+**Hiện trạng** · Mục 1, 2 có code trong `apps/web`. Mục 3 chờ WebSocket (CAT-Q14).
+
+**Còn mở** · Giá trước khi chọn size và cách xử lý size cũ khi đổi màu theo DR Q-03, đề xuất ở [WEB-Q2, WEB-Q3](../web/MODULE.md).

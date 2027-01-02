@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: nt-store-demo
+    runtime: node
+    plan: free
+    region: singapore
+    autoDeployTrigger: 'off'
+    buildCommand: npm ci --include=dev --no-audit --no-fund && npm run build
+    startCommand: npm run start:demo
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NT_DATABASE_URL
+        sync: false
+      - key: NT_JWT_SECRET
+        sync: false

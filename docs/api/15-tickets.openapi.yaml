@@ -1183,6 +1183,13 @@ paths:
           description: Tìm theo tên sản phẩm.
           required: false
         - in: query
+          name: categoryId
+          schema:
+            type: integer
+            minimum: 1
+          description: Mã danh mục, tính cả danh mục con.
+          required: false
+        - in: query
           name: status
           schema:
             type: string

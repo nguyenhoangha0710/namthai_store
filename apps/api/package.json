@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "start": "npm run build && node dist/main.js",
+    "start": "npm run build && node --env-file-if-exists=.env dist/main.js",
+    "setup:local": "node scripts/setup-local.mjs",
     "test": "npm run build && node --test \"test/**/*.test.mjs\"",
     "test:feature": "tsc -p tsconfig.json --noCheck && node scripts/test-feature.mjs",
     "admin:bootstrap": "npm run build && node dist/bootstrap-admin.js",

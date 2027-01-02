@@ -11,13 +11,16 @@
   ],
   "scripts": {
     "start:api": "npm run start --workspace=@nt/api",
+    "setup:local": "npm run setup:local --workspace=@nt/api",
+    "start:web": "npm run start --workspace=@nt/web",
     "build": "npm run build --workspaces",
     "test": "npm run test --workspaces",
     "typecheck": "npm run typecheck --workspaces",
     "lint": "eslint apps",
     "format:check": "prettier --check .",
     "format": "prettier --write .",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm test"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test",
+    "start:demo": "node apps/api/dist/start-demo.js"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

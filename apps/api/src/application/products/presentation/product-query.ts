@@ -11,7 +11,7 @@ export function parsePublicFilter(query: Fields): PublicFilter {
   return {
     ...parseName(query),
     ...ifSent(query, 'sportId', (value) => wholeNumber(value, 'sportId', 1)),
-    ...ifSent(query, 'categoryId', (value) => wholeNumber(value, 'categoryId', 1)),
+    ...parseCategory(query),
     ...ifSent(query, 'maxPrice', (value) => wholeNumber(value, 'maxPrice', 0)),
   };
 }
@@ -19,8 +19,13 @@ export function parsePublicFilter(query: Fields): PublicFilter {
 export function parseAdminFilter(query: Fields): AdminFilter {
   return {
     ...parseName(query),
+    ...parseCategory(query),
     ...ifSent(query, 'status', (value) => readChoice(value, SALE_STATUSES, 'status')),
   };
+}
+
+function parseCategory(query: Fields): { readonly categoryId?: number } {
+  return ifSent(query, 'categoryId', (value) => wholeNumber(value, 'categoryId', 1));
 }
 
 function parseName(query: Fields): { readonly nameKey?: string } {

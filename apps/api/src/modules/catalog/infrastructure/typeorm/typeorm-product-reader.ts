@@ -56,21 +56,14 @@ export class TypeOrmProductReader implements ProductReader {
         SELECT FROM product_sports ps
         WHERE ps.product_id = p.id AND ps.sport_id = ${where.value(filter.sportId)})`);
     }
-    if (filter.categoryId !== undefined) {
-      where.add(`p.category_id IN (
-        WITH RECURSIVE branch AS (
-          SELECT id FROM categories WHERE id = ${where.value(filter.categoryId)}
-          UNION
-          SELECT child.id FROM categories child JOIN branch ON child.parent_id = branch.id
-        )
-        SELECT id FROM branch)`);
-    }
+    addCategory(where, filter.categoryId);
     return this.findPage(where, 'ASC', page);
   }
 
   findAdminPage(filter: AdminFilter, page: Page): Promise<ProductPage> {
     const where = new Conditions();
     where.addContains('p.name_key', filter.nameKey);
+    addCategory(where, filter.categoryId);
     if (filter.status !== undefined) where.add(`p.status = ${where.value(filter.status, 'text')}`);
     return this.findPage(where, 'DESC', page);
   }
@@ -132,6 +125,18 @@ export class TypeOrmProductReader implements ProductReader {
       skus: (skusOf.get(id) ?? []).map(toSku),
     }));
   }
+}
+
+/** Products of the category itself and of every category below it. */
+function addCategory(where: Conditions, categoryId: number | undefined): void {
+  if (categoryId === undefined) return;
+  where.add(`p.category_id IN (
+    WITH RECURSIVE branch AS (
+      SELECT id FROM categories WHERE id = ${where.value(categoryId)}
+      UNION
+      SELECT child.id FROM categories child JOIN branch ON child.parent_id = branch.id
+    )
+    SELECT id FROM branch)`);
 }
 
 function groupByProduct<Row extends { readonly product_id: string }>(
