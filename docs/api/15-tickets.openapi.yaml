@@ -1613,6 +1613,87 @@ paths:
         '503':
           $ref: '#/components/responses/Unavailable'
       x-cache-control: no-store
+  /api/v1/admin/images:
+    post:
+      operationId: uploadImage
+      summary: Tải một ảnh sản phẩm lên
+      tags:
+        - AdminCatalog
+      security:
+        - accessJwt: []
+      x-role: ADMIN
+      x-uc: UC-06
+      description: >-
+        Body là chính file ảnh, tối đa 1 MiB. Server xét nội dung file, không tin Content-Type. Trả imageRef
+        để gửi trong images của mẫu. Gửi lại cùng một file trả cùng imageRef. Ảnh chưa thuộc mẫu nào cho tới
+        khi lưu mẫu. File lớn hơn 1 MiB trả 400.
+      requestBody:
+        required: true
+        content:
+          image/jpeg:
+            schema: {}
+          image/png:
+            schema: {}
+          image/webp:
+            schema: {}
+      responses:
+        '201':
+          description: Đã lưu ảnh
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadedImage'
+              example:
+                imageRef: /images/uploads/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/LoginRequired'
+        '403':
+          $ref: '#/components/responses/AdminWriteDenied'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '422':
+          $ref: '#/components/responses/InvalidInput'
+        '503':
+          $ref: '#/components/responses/Unavailable'
+      x-cache-control: no-store
+      parameters:
+        - $ref: '#/components/parameters/WriteGuard'
+  /images/uploads/{hash}:
+    get:
+      operationId: getUploadedImage
+      summary: Xem một ảnh đã tải lên
+      tags:
+        - Catalog
+      security: []
+      x-role: PUBLIC
+      x-uc: UC-01
+      description: Tên ảnh là SHA-256 của nội dung nên một địa chỉ luôn trả cùng một ảnh.
+      parameters:
+        - in: path
+          name: hash
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: File ảnh
+          headers:
+            Cache-Control:
+              schema:
+                const: public, max-age=31536000, immutable
+          content:
+            image/jpeg:
+              schema: {}
+            image/png:
+              schema: {}
+            image/webp:
+              schema: {}
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/Unavailable'
   /api/v1/admin/inventory:
     get:
       operationId: listInventory
@@ -2059,6 +2140,15 @@ components:
           maxLength: 128
           writeOnly: true
           description: Đếm theo điểm mã Unicode, tính cả khoảng trắng. Giữ nguyên chuỗi.
+    UploadedImage:
+      type: object
+      additionalProperties: false
+      required:
+        - imageRef
+      properties:
+        imageRef:
+          type: string
+          pattern: ^/images/uploads/[0-9a-f]{64}$
     Account:
       type: object
       additionalProperties: false

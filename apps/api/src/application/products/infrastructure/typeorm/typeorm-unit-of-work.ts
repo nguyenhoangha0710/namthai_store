@@ -1,6 +1,10 @@
 import type { EntityManager } from 'typeorm';
 import type { Transactions } from '../../../../database/transactions';
-import { catalogEditor, catalogReader } from '../../../../modules/catalog/catalog.persistence';
+import {
+  catalogEditor,
+  catalogPictures,
+  catalogReader,
+} from '../../../../modules/catalog/catalog.persistence';
 import { inventoryStock } from '../../../../modules/inventory/inventory.persistence';
 import type { ReadScope, UnitOfWork, WriteScope } from '../../ports/unit-of-work';
 
@@ -21,6 +25,7 @@ export class TypeOrmUnitOfWork implements UnitOfWork {
 function bind(manager: EntityManager): WriteScope {
   return {
     products: catalogReader(manager),
+    pictures: catalogPictures(manager),
     catalog: catalogEditor(manager),
     stock: inventoryStock(manager),
   };

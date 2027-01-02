@@ -47,7 +47,7 @@ export function useTestSchema(name) {
   });
   beforeEach(() =>
     db.query(`TRUNCATE accounts, sessions, refresh_tokens, products, product_sports,
-      product_images, skus, sku_codes, inventory, stock_events, carts, cart_items,
+      product_images, pictures, skus, sku_codes, inventory, stock_events, carts, cart_items,
       tickets, ticket_items, ticket_events RESTART IDENTITY`),
   );
   after(async () => {

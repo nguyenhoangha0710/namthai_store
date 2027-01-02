@@ -34,14 +34,15 @@ export function forbidBody(request: IncomingMessage, _response: ServerResponse, 
   next(hasBody(request) ? badRequest() : undefined);
 }
 
-export function requireJsonBody(
-  request: IncomingMessage,
-  _response: ServerResponse,
-  next: Next,
-): void {
-  const mediaType = request.headers['content-type']?.split(';')[0]?.trim().toLowerCase();
-  const supported = !hasBody(request) || mediaType === 'application/json';
-  next(supported ? undefined : new UnsupportedMediaTypeException());
+// JSON everywhere, except on the paths that name other types.
+export function requireBodyType(others: Readonly<Record<string, readonly string[]>>) {
+  return (request: IncomingMessage, _response: ServerResponse, next: Next): void => {
+    const path = request.url?.split('?')[0] ?? '';
+    const mediaType = request.headers['content-type']?.split(';')[0]?.trim().toLowerCase();
+    const accepted = others[path] ?? ['application/json'];
+    const supported = !hasBody(request) || accepted.includes(mediaType ?? '');
+    next(supported ? undefined : new UnsupportedMediaTypeException());
+  };
 }
 
 function hasBody(request: IncomingMessage): boolean {

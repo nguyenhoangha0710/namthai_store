@@ -9,6 +9,7 @@ import { CreateStockEvents1798792800000 } from './migrations/1798792800000-creat
 import { CreateCarts1798793400000 } from './migrations/1798793400000-create-carts';
 import { CreateTickets1798796400000 } from './migrations/1798796400000-create-tickets';
 import { IndexCompletedTickets1798800000000 } from './migrations/1798800000000-index-completed-tickets';
+import { CreatePictures1798864800000 } from './migrations/1798864800000-create-pictures';
 
 export function databaseOptions(url: string): DataSourceOptions {
   return {
@@ -25,6 +26,7 @@ export function databaseOptions(url: string): DataSourceOptions {
       CreateCarts1798793400000,
       CreateTickets1798796400000,
       IndexCompletedTickets1798800000000,
+      CreatePictures1798864800000,
     ],
     synchronize: false,
     migrationsRun: false,
