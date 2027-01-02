@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { loginPath } from '../features/auth/next-page.ts';
 import { useAccount } from '../features/auth/session-context.tsx';
@@ -98,13 +98,7 @@ function ProductDetail({ product }: { readonly product: Product }) {
 
   return (
     <>
-      {outcome && (
-        <div className={outcome.good ? 'strip strip-good' : 'strip'}>
-          <Notice title={outcome.title} tone={outcome.good ? 'good' : 'bad'}>
-            {outcome.text ?? <Link to="/gio-hang">Xem giỏ hàng</Link>}
-          </Notice>
-        </div>
-      )}
+      {outcome && <Toast outcome={outcome} onClose={() => setOutcome(undefined)} />}
       <div className="container detail">
         <Gallery
           key={usesSheet ? 'all' : choice.color}
@@ -147,6 +141,31 @@ function ProductDetail({ product }: { readonly product: Product }) {
         />
       )}
     </>
+  );
+}
+
+const TOAST_MS = 5000;
+
+type ToastProps = { readonly outcome: Outcome; readonly onClose: () => void };
+
+/** Good news leaves by itself. Bad news stays until the customer closes it or tries again. */
+function Toast({ outcome, onClose }: ToastProps) {
+  const { title, text, good } = outcome;
+  const close = useEffectEvent(onClose);
+  useEffect(() => {
+    if (!good) return;
+    const timer = setTimeout(() => close(), TOAST_MS);
+    return () => clearTimeout(timer);
+  }, [outcome, good]);
+  return (
+    <div className="toast">
+      <Notice title={title} tone={good ? 'good' : 'bad'}>
+        {text ?? <Link to="/gio-hang">Xem giỏ hàng</Link>}
+      </Notice>
+      <button type="button" aria-label="Đóng thông báo" onClick={onClose}>
+        ×
+      </button>
+    </div>
   );
 }
 
