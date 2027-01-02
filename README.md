@@ -4,6 +4,8 @@ Website bán đồ thể thao với một kho và quy trình mua hàng mô phỏ
 
 **[Mục lục tài liệu](docs/README.md)** · [SRS 1.1](docs/requirements/05-srs.md) · [Đặc tả Identity](specs/identity/MODULE.md) · [OpenAPI](docs/api/15-tickets.openapi.yaml) · [Quy ước cho AI](AGENTS.md)
 
+[Diễn tập bản demo một cổng và chuẩn bị deploy](docs/deploy-demo.md)
+
 ## Chạy API cục bộ
 
 Dùng Node.js 26 và npm 11 tại thư mục gốc. Chạy `npm ci` khi cài sạch.

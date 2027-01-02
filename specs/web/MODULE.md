@@ -48,3 +48,10 @@ Tài liệu chưa nói rõ các điểm này. Code đang làm theo cột “Đan
 | WEB-Q10 | Font chữ | Tải từ Google Fonts |
 
 Giá và tồn chưa tự cập nhật khi trang đang mở vì WebSocket để sau (CAT-Q14). AT-66 và AT-69 chưa đạt.
+
+## 5. WEB-DEMO · Diễn tập triển khai một tiến trình
+
+- `npm run build` tạo React trong `apps/web/dist` và API trong `apps/api/dist`. `npm run start:demo` phục vụ cả hai cùng origin. Các lệnh dev hiện tại không thay đổi.
+- Chỉ mở cổng khi có cấu hình hợp lệ, web đã build, PostgreSQL kết nối được và migration đã hoàn tất. Lần sau chỉ chạy migration còn thiếu. Dữ liệu mẫu và admin cần khởi tạo riêng.
+- Trang React cho phép tải lại đường dẫn sâu. API và tài nguyên thiếu giữ 404. Kiểm tra Origin, X-NT-Request và vai trò hiện tại vẫn áp dụng.
+- Test HTTP ở `apps/api/test/demo.test.mjs`. Diễn tập kết nối PostgreSQL, khởi động lại và quy trình phát hành theo [hướng dẫn demo](../../docs/deploy-demo.md).
