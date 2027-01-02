@@ -4,7 +4,8 @@ import { Button } from '../../shared/ui/button.tsx';
 import { SelectField, TextArea, TextField } from '../../shared/ui/field.tsx';
 import { childrenOf } from '../catalog/product-view.ts';
 import { fieldError } from './explain.ts';
-import { type ImageDraft, ImageFields } from './image-fields.tsx';
+import { type ImageDraft, ImageFields, toDraft } from './image-fields.tsx';
+import { usePictureUpload } from './use-picture-upload.ts';
 
 /** What the form can edit. Sale status and SKUs have their own buttons. */
 export type ProductFields = Required<Omit<NewProduct, 'status'>>;
@@ -23,7 +24,10 @@ const NO_SKUS: readonly AdminSku[] = [];
 
 export function ProductForm(props: ProductFormProps) {
   const { taxonomy, product, submitLabel, busy, error, onSubmit, onCancel } = props;
-  const [images, setImages] = useState<readonly ImageDraft[]>(() => toDrafts(product));
+  const [images, setImages] = useState<readonly ImageDraft[]>(
+    () => product?.images.map(({ imageRef, skuId }) => toDraft(imageRef, skuId)) ?? [],
+  );
+  const upload = usePictureUpload((imageRef) => setImages((now) => [...now, toDraft(imageRef)]));
   const [nameMissing, setNameMissing] = useState(false);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -100,12 +104,13 @@ export function ProductForm(props: ProductFormProps) {
         <ImageFields
           images={images}
           skus={product?.skus ?? NO_SKUS}
+          upload={upload}
           error={fieldError(error, 'images')}
           onChange={setImages}
         />
       </div>
       <div className="actions">
-        <Button type="submit" disabled={busy}>
+        <Button type="submit" disabled={busy || !!upload.progress}>
           {busy ? 'Đang lưu…' : submitLabel}
         </Button>
         {onCancel && (
@@ -116,9 +121,4 @@ export function ProductForm(props: ProductFormProps) {
       </div>
     </form>
   );
-}
-
-function toDrafts(product: AdminProduct | undefined): ImageDraft[] {
-  const saved = product?.images.map((image) => ({ ...image, key: crypto.randomUUID() })) ?? [];
-  return saved.length > 0 ? saved : [{ key: crypto.randomUUID(), imageRef: '', skuId: null }];
 }

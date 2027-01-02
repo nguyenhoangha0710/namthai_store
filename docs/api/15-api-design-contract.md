@@ -167,13 +167,14 @@ Hủy là một hành động chuyển trạng thái có tác động lên kho v
 | Xuyên suốt | Phân quyền quản trị và cập nhật trực tiếp sau commit | FR-22, FR-40, FR-41, FR-43 |
 
 <details>
-<summary>Tra cứu 32 thao tác HTTP theo quyền và operationId</summary>
+<summary>Tra cứu 34 thao tác HTTP theo quyền và operationId</summary>
 
 | UC | Vai trò | Phương thức và đường dẫn | operationId |
 | --- | --- | --- | --- |
 | UC-01 | PUBLIC | `GET /catalog/filters` | `getFilters` |
 | UC-01 | PUBLIC | `GET /products` | `listProducts` |
 | UC-01 | PUBLIC | `GET /products/{productId}` | `getProduct` |
+| UC-01 | PUBLIC | `GET /images/uploads/{hash}`, không có tiền tố `/api/v1` | `getUploadedImage` |
 | UC-02 | PUBLIC | `POST /accounts` | `register` |
 | UC-02 | PUBLIC | `POST /sessions` | `login` |
 | UC-02 | AUTHENTICATED | `POST /sessions/refresh` | `refreshSession` |
@@ -199,6 +200,7 @@ Hủy là một hành động chuyển trạng thái có tác động lên kho v
 | UC-06 | ADMIN | `POST /admin/products/{productId}/skus` | `createSku` |
 | UC-06 | ADMIN | `PATCH /admin/skus/{skuId}` | `updateSku` |
 | UC-06 | ADMIN | `DELETE /admin/skus/{skuId}` | `deleteSku` |
+| UC-06 | ADMIN | `POST /admin/images` | `uploadImage` |
 | UC-07 | ADMIN | `GET /admin/inventory` | `listInventory` |
 | UC-07 | ADMIN | `GET /admin/inventory/{skuId}` | `getInventory` |
 | UC-07 | ADMIN | `POST /admin/inventory/{skuId}/adjustments` | `adjustInventory` |

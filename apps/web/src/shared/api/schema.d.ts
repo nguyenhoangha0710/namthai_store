@@ -470,6 +470,46 @@ export interface paths {
     patch: operations['updateSku'];
     trace?: never;
   };
+  '/api/v1/admin/images': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Tải một ảnh sản phẩm lên
+     * @description Body là chính file ảnh, tối đa 1 MiB. Server xét nội dung file, không tin Content-Type. Trả imageRef để gửi trong images của mẫu. Gửi lại cùng một file trả cùng imageRef. Ảnh chưa thuộc mẫu nào cho tới khi lưu mẫu. File lớn hơn 1 MiB trả 400.
+     */
+    post: operations['uploadImage'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/images/uploads/{hash}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Xem một ảnh đã tải lên
+     * @description Tên ảnh là SHA-256 của nội dung nên một địa chỉ luôn trả cùng một ảnh.
+     */
+    get: operations['getUploadedImage'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/admin/inventory': {
     parameters: {
       query?: never;
@@ -625,6 +665,9 @@ export interface components {
       email: string;
       /** @description Đếm theo điểm mã Unicode, tính cả khoảng trắng. Giữ nguyên chuỗi. */
       password: string;
+    };
+    UploadedImage: {
+      imageRef: string;
     };
     Account: {
       accountId: components['schemas']['Id'];
@@ -1222,6 +1265,7 @@ export type Invalid = components['schemas']['Invalid'];
 export type Unavailable = components['schemas']['Unavailable'];
 export type Credentials = components['schemas']['Credentials'];
 export type RegistrationInput = components['schemas']['RegistrationInput'];
+export type UploadedImage = components['schemas']['UploadedImage'];
 export type Account = components['schemas']['Account'];
 export type RegisteredCustomer = components['schemas']['RegisteredCustomer'];
 export type Login = components['schemas']['Login'];
@@ -2163,6 +2207,8 @@ export interface operations {
       query?: {
         /** @description Tìm theo tên sản phẩm. */
         q?: string;
+        /** @description Mã danh mục, tính cả danh mục con. */
+        categoryId?: number;
         /** @description Trạng thái mẫu. */
         status?: 'DRAFT' | 'ACTIVE' | 'STOPPED';
         /** @description Số trang, bắt đầu từ 1. */
@@ -2509,6 +2555,76 @@ export interface operations {
       };
       415: components['responses']['UnsupportedMediaType'];
       422: components['responses']['InvalidInput'];
+      503: components['responses']['Unavailable'];
+    };
+  };
+  uploadImage: {
+    parameters: {
+      query?: never;
+      header: {
+        /**
+         * @description Dấu hiệu cố định cho mọi lệnh ghi từ web cùng origin, kể cả đăng nhập và đăng ký. Không phải bí mật. Kiểm tra Origin trên server.
+         * @example 1
+         */
+        'X-NT-Request': components['parameters']['WriteGuard'];
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'image/jpeg': unknown;
+        'image/png': unknown;
+        'image/webp': unknown;
+      };
+    };
+    responses: {
+      /** @description Đã lưu ảnh */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          /**
+           * @example {
+           *       "imageRef": "/images/uploads/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+           *     }
+           */
+          'application/json': components['schemas']['UploadedImage'];
+        };
+      };
+      400: components['responses']['BadRequest'];
+      401: components['responses']['LoginRequired'];
+      403: components['responses']['AdminWriteDenied'];
+      415: components['responses']['UnsupportedMediaType'];
+      422: components['responses']['InvalidInput'];
+      503: components['responses']['Unavailable'];
+    };
+  };
+  getUploadedImage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        hash: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description File ảnh */
+      200: {
+        headers: {
+          'Cache-Control'?: 'public, max-age=31536000, immutable';
+          [name: string]: unknown;
+        };
+        content: {
+          'image/jpeg': unknown;
+          'image/png': unknown;
+          'image/webp': unknown;
+        };
+      };
+      404: components['responses']['NotFound'];
       503: components['responses']['Unavailable'];
     };
   };

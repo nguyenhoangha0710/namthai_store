@@ -13,7 +13,7 @@ const BY_FIELD: Readonly<Record<string, string>> = {
   description: 'Mô tả tối đa 5.000 ký tự.',
   categoryId: 'Chọn danh mục.',
   sportIds: 'Chọn lại môn.',
-  images: 'Đường dẫn ảnh bắt đầu bằng /images/ hoặc https:// và không có khoảng trắng.',
+  images: 'Link ảnh bắt đầu bằng https:// hoặc /images/ và không có khoảng trắng.',
   code: 'Mã gồm chữ không dấu, số, dấu chấm, gạch ngang, gạch dưới. Tối đa 50 ký tự.',
   color: 'Màu tối đa 50 ký tự.',
   size: 'Size tối đa 50 ký tự.',

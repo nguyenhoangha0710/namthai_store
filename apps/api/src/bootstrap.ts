@@ -7,9 +7,10 @@ import {
   forbidBody,
   noStore,
   parseWebOrigin,
-  requireJsonBody,
+  requireBodyType,
   writeGuard,
 } from './http/request-checks';
+import { MAX_PICTURE_BYTES, PICTURE_TYPES } from './modules/catalog/domain/picture';
 
 export async function createApp() {
   const webOrigin = parseWebOrigin(process.env.NT_WEB_ORIGIN);
@@ -25,8 +26,9 @@ export async function createApp() {
   app.use('/api/v1/sessions/current', forbidBody);
   app.use('/api/v1/tickets/:ticketId/cancellations', forbidBody);
   app.use('/api/v1/admin/tickets/:ticketId/confirmations', forbidBody);
-  app.use(requireJsonBody);
+  app.use(requireBodyType({ '/api/v1/admin/images': PICTURE_TYPES }));
   app.useBodyParser('json', { strict: false });
+  app.useBodyParser('raw', { type: [...PICTURE_TYPES], limit: MAX_PICTURE_BYTES });
   app.useGlobalFilters(new ContractErrorFilter(app.get(HttpAdapterHost).httpAdapter));
   return app;
 }

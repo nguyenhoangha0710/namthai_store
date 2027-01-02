@@ -1,6 +1,6 @@
 # Catalog · Sản phẩm và SKU
 
-**Cấp 2 · CAT v1.0 · Đã chốt CAT-Q1 đến CAT-Q17** · [Quy tắc chung](../SPEC.md). Chọn đúng tính năng ở mục 3. Backend đã có CAT-01, 02, 03, 05 và 06. Giao diện web CAT-04 nằm ở [Web](../web/MODULE.md).
+**Cấp 2 · CAT v1.0 · Đã chốt CAT-Q1 đến CAT-Q19** · [Quy tắc chung](../SPEC.md). Chọn đúng tính năng ở mục 3. Backend đã có CAT-01, 02, 03, 05, 06 và 07. Giao diện web CAT-04 nằm ở [Web](../web/MODULE.md).
 
 ## 1. Trách nhiệm
 
@@ -21,6 +21,7 @@ UC-01, UC-06 · FR-01, FR-02, FR-03, FR-16, FR-17, FR-22, FR-26, FR-35, FR-36 ·
 | [CAT-03 · Quản lý SKU](CAT-03-admin-sku.md) | createSku, updateSku · /admin/products/{productId}/skus, /admin/skus/{skuId} | AT-18, AT-50, AT-51, AT-52 |
 | [CAT-05 · Xóa bản nháp](CAT-05-delete-draft.md) | deleteProduct, deleteSku | AT-18, AT-19, AT-53 |
 | [CAT-06 · API xem hàng công khai](CAT-06-public-read.md) | listProducts, getProduct · /products | AT-01, AT-02, AT-25 |
+| [CAT-07 · Tải ảnh lên](CAT-07-upload-image.md) | uploadImage, getUploadedImage · /admin/images, /images/uploads/{hash} | CAT-Q19 |
 | [CAT-04 · Tra cứu và chọn SKU trên web](CAT-04-search-product.md) | Giao diện dùng getFilters, listProducts, getProduct | Làm cùng web React |
 
 ## 4. Dữ liệu
@@ -33,6 +34,7 @@ UC-01, UC-06 · FR-01, FR-02, FR-03, FR-16, FR-17, FR-22, FR-26, FR-35, FR-36 ·
 | product_sports | Mỗi cặp mẫu và môn một dòng |
 | skus | product_id, color, size_label, price_vnd, status. Một tổ hợp màu và size chỉ có một SKU trong mẫu, kể cả khi thiếu màu hoặc size |
 | product_images | image_ref, position duy nhất trong mẫu. sku_id nếu có phải thuộc đúng mẫu |
+| pictures | Ảnh admin tải lên. Khóa chính là SHA-256 của nội dung, kèm loại ảnh và bytes tối đa 1 MiB. Không có khóa ngoại tới product_images vì mẫu còn dùng được link ngoài |
 | sku_codes | Mã là khóa chính trên toàn lịch sử. Mỗi SKU có một mã hiện hành. Không xóa, không mở lại, không gán sang SKU khác |
 | inventory (thuộc Inventory) | sku_id, on_hand, reserved, 0 ≤ reserved ≤ on_hand. Xem CAT-Q3 |
 
@@ -51,7 +53,7 @@ Chủ dự án duyệt ngày 2027-01-01. Mỗi dòng là chỗ tài liệu từn
 | Mã | Vấn đề | Quy tắc |
 | --- | --- | --- |
 | CAT-Q1 | Không có API tạo danh mục và môn, tài liệu chỉ nêu ví dụ ở [yêu cầu mục 3](../../docs/requirements/01-yeu-cau-nghiep-vu.md) | Nạp sẵn bằng migration theo danh sách ở [CAT-01](CAT-01-taxonomy.md). Chưa làm màn hình sửa danh mục. Thêm bớt sau này bằng migration mới |
-| CAT-Q2 | API chỉ nhận `imageRef` dạng chữ. Không có chỗ tải ảnh lên, không nêu dạng của chuỗi | `imageRef` là đường dẫn trong web bắt đầu bằng `/images/` hoặc địa chỉ `https://`, tối đa 500 ký tự. Dạng khác trả 422. Ảnh được chép vào thư mục web. Chưa làm tải ảnh lên. Tối đa 20 ảnh mỗi mẫu |
+| CAT-Q2 | API chỉ nhận `imageRef` dạng chữ. Không có chỗ tải ảnh lên, không nêu dạng của chuỗi | `imageRef` là đường dẫn trong web bắt đầu bằng `/images/` hoặc địa chỉ `https://`, tối đa 500 ký tự. Dạng khác trả 422. Ảnh được chép vào thư mục web hoặc tải lên theo CAT-Q19. Tối đa 20 ảnh mỗi mẫu |
 | CAT-Q3 | Tạo SKU phải tạo luôn số dư 0, nhưng Inventory chưa có code | Làm trước phần nhỏ của Inventory gồm bảng `inventory`, tạo số dư 0, đọc số có thể bán, xóa số dư của bản nháp. Nhập và xuất kho để ở UC-07. Cho tới lúc đó mọi SKU có `available` bằng 0 |
 | CAT-Q4 | “Tìm theo tên” chưa nói về chữ hoa và dấu | Không phân biệt hoa thường và dấu tiếng Việt. `giay da bong` tìm thấy “Giày đá bóng”. Khớp một đoạn liền trong tên. `%` và `_` là ký tự thường. Lưu thêm cột tên đã bỏ dấu, không cần extension PostgreSQL. Áp dụng cho cả danh sách quản trị, vốn chỉ tìm theo tên mẫu |
 | CAT-Q5 | Mã SKU chưa có quy tắc viết | Bỏ khoảng trắng hai đầu rồi viết hoa. Gồm A–Z, 0–9, dấu chấm, gạch ngang, gạch dưới, bắt đầu bằng chữ hoặc số, dài 1–50. `g41` và `G41` là một mã |
@@ -68,5 +70,6 @@ Chủ dự án duyệt ngày 2027-01-01. Mỗi dòng là chỗ tài liệu từn
 | CAT-Q16 | Xóa SKU nháp có ảnh gắn riêng, tài liệu chỉ ghi “dọn dữ liệu phụ” | Xóa luôn các ảnh gắn riêng với SKU đó khỏi mẫu. Ảnh chung giữ nguyên |
 | CAT-Q17 | Danh sách quản trị chưa lọc được theo danh mục. Chủ dự án yêu cầu thêm ngày 2027-01-01 | `listAdminProducts` nhận `categoryId`, tính cả danh mục con như trang bán hàng. OpenAPI đã thêm tham số này |
 | CAT-Q18 | Giỏ và phiếu trỏ tới SKU, nên đổi 41 thành 42 làm khách đặt nhầm size (A1 trong `docs/reviews/storefront-readiness.md`). Chủ dự án duyệt ngày 2027-01-02 | SKU đã rời DRAFT trong mẫu đã từng mở bán thì giữ nguyên màu và size, đổi thì trả 409 INVALID_CATALOG_STATE. Gửi lại đúng màu, size hoặc chỉ khác hoa thường thì được. Cần loại khác thì ngừng SKU cũ và tạo SKU mới |
+| CAT-Q19 | Admin phải dán link vì không có chỗ tải ảnh lên. Ổ đĩa Render Free bị xóa mỗi lần deploy. Chủ dự án chọn lưu trong Neon ngày 2027-01-02 | Ảnh tải lên nằm trong bảng `pictures` của database. Nhận JPEG, PNG, WebP tối đa 1 MiB, web thu nhỏ trước khi gửi. Chi tiết ở [CAT-07](CAT-07-upload-image.md) |
 
 Câu hỏi về giá trước khi chọn size và đổi màu làm mất size (DR Q-03) chỉ ảnh hưởng giao diện, để lại cho CAT-04.

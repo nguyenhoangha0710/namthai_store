@@ -1,8 +1,13 @@
+import type { PictureStore } from '../../../modules/catalog/application/ports/picture-store';
 import type { ProductReader } from '../../../modules/catalog/application/ports/product-reader';
 import type { ProductEditor } from '../../../modules/catalog/application/product-editor';
 import type { Stock, StockReader } from '../../../modules/inventory/application/ports/stock';
 
-export type ReadScope = { readonly products: ProductReader; readonly stock: StockReader };
+export type ReadScope = {
+  readonly products: ProductReader;
+  readonly pictures: PictureStore;
+  readonly stock: StockReader;
+};
 
 export type WriteScope = ReadScope & { readonly catalog: ProductEditor; readonly stock: Stock };
 
