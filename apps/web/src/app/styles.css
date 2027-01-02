@@ -848,6 +848,27 @@ form {
 .gallery-row [aria-pressed='true'] {
   border-color: var(--ink);
 }
+/* The big picture gives up height so the row below it is on the first screen. */
+@media (min-width: 861px) {
+  .detail {
+    --picture: clamp(320px, 100dvh - 232px, 640px);
+    grid-template-columns: minmax(0, var(--picture)) minmax(0, 1fr);
+    padding-top: 28px;
+  }
+  .gallery {
+    align-content: start;
+    min-width: 0;
+  }
+  .gallery-row {
+    flex-wrap: nowrap;
+    gap: 10px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .gallery-row button {
+    flex: 0 0 76px;
+  }
+}
 .picker {
   display: grid;
   gap: 16px;
@@ -1340,7 +1361,7 @@ select {
     width: 200px;
   }
   .detail {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, min(var(--picture), 50%)) minmax(0, 1fr);
     gap: 36px;
   }
   .admin-main {
